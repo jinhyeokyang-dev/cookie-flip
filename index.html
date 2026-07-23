@@ -933,20 +933,25 @@ function applyHighlight(h) {
   if (el) { el.classList.add("tut-target"); try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
 }
 
-/* ═══════════════ 해상도 자동 맞춤 ═══════════════ */
-// 디자인 기준 폭 640px. 뷰포트가 넓을수록 비례 확대(최대 2.1×), 640 이하(모바일)는 1× 유지.
-const UI_SCALE = 0.8; // 전체 크기 배수 (지금의 80%)
+/* ═══════════════ 해상도 자동 맞춤 (한 화면에 맞춤) ═══════════════ */
+// 가로·세로 모두 고려해 게임 전체가 스크롤 없이 한 화면에 들어오도록 배율 계산.
+let lastGameH = 0;
 function fitScale() {
-  const base = 640, vw = window.innerWidth;
-  const z = vw > base ? Math.min((vw / base) * 0.96, 2.1) : 1;
-  document.body.style.zoom = z * UI_SCALE;
+  const b = document.body, wrap = document.querySelector(".wrap");
+  b.style.zoom = 1;                                  // 자연 크기로 측정
+  const natW = wrap.offsetWidth, natH = wrap.offsetHeight;
+  if (document.getElementById("panel-game").classList.contains("active")) lastGameH = natH;
+  const refH = lastGameH || natH;                    // 가장 긴 게임 화면 기준으로 안정화
+  const z = Math.min((window.innerWidth * 0.98) / natW, (window.innerHeight * 0.96) / refH, 2.2);
+  b.style.zoom = z;
 }
 window.addEventListener("resize", fitScale);
+window.addEventListener("load", fitScale);
 
 /* ═══════════════ 초기화 ═══════════════ */
-fitScale();
 checkAdDay();
 document.getElementById("ad-cookie").src = BRAVE_IMG;
 renderStatus(); newRound(false); renderControls();
 if (!G.tutorialDone) openTut();
+fitScale();
 </script>
