@@ -66,8 +66,8 @@
 
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
   .tab {
-    flex: 1; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 15px; font-weight: 800;
-    padding: 11px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--card-2);
+    flex: 1; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 14px; font-weight: 800;
+    padding: 11px 3px; border-radius: 14px; border: 2px solid var(--line); background: var(--card-2);
     color: var(--ink-soft); cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s, background .15s, color .15s;
   }
   .tab[aria-selected="true"] { background: linear-gradient(180deg, var(--coin-lite), var(--coin)); color: #4a2d05; border-color: var(--coin); }
@@ -134,6 +134,39 @@
   .hintnote { font-size: 12px; color: var(--ink-soft); margin-top: 12px; line-height: 1.6; }
   .hintnote b { color: var(--ink); }
 
+  /* ── 무료 코인 패널 ── */
+  .free-card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 22px; text-align: center; box-shadow: 0 4px 0 var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 11px; }
+  .free-ico { font-size: 54px; line-height: 1; }
+  .free-card h2 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin: 0; font-size: 23px; }
+  .free-card p { color: var(--ink-soft); font-size: 14px; line-height: 1.6; margin: 0; }
+  .free-card p b { color: var(--ink); }
+  .free-remain { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 16px; background: var(--card-2); border: 2px solid var(--line); padding: 9px 20px; border-radius: 14px; margin: 4px 0; }
+  .free-remain span { color: var(--coin); font-size: 21px; }
+  .free-btn { font-size: 16px; padding: 14px 22px; width: 100%; justify-content: center; }
+  .free-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .free-note { font-size: 12px !important; color: var(--ink-soft) !important; }
+  /* ── 샘플 광고 ── */
+  .ad { background: var(--card); border: 3px solid var(--tile-edge); border-radius: 24px; max-width: 360px; width: 100%; overflow: hidden; box-shadow: 0 14px 44px rgba(0,0,0,.45); animation: pop .3s ease; }
+  .ad-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card-2); border-bottom: 2px solid var(--line); }
+  .ad-label { font-size: 11px; font-weight: 800; color: var(--ink-soft); background: var(--line); padding: 3px 9px; border-radius: 6px; }
+  .ad-count { font-size: 13px; font-weight: 800; color: var(--straw); font-variant-numeric: tabular-nums; }
+  .ad-scene { position: relative; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow: hidden; background: linear-gradient(160deg, #FFD9A0, #FF9CC0 58%, #B98CFF); }
+  .ad-cookie { width: 112px; height: 112px; object-fit: contain; z-index: 2; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); animation: adbounce 1s ease-in-out infinite; }
+  @keyframes adbounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
+  .ad-headline { font-weight: 800; font-size: 22px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.32); z-index: 2; animation: adpop 1.6s ease-in-out infinite; text-align: center; }
+  @keyframes adpop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .ad-sub { font-size: 13px; color: #fff; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.3); z-index: 2; }
+  .ad-cta { margin-top: 8px; background: #fff; color: var(--straw); font-weight: 800; padding: 9px 22px; border-radius: 30px; font-size: 15px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); z-index: 2; animation: ctapulse 1.2s ease infinite; }
+  @keyframes ctapulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .ad-coins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .ad-coins span { position: absolute; bottom: -30px; font-size: 26px; animation: adrise 2.4s linear infinite; }
+  .ad-coins span:nth-child(1) { left: 12%; animation-delay: 0s; }
+  .ad-coins span:nth-child(2) { left: 32%; animation-delay: .5s; }
+  .ad-coins span:nth-child(3) { left: 50%; animation-delay: 1s; }
+  .ad-coins span:nth-child(4) { left: 70%; animation-delay: 1.6s; }
+  .ad-coins span:nth-child(5) { left: 86%; animation-delay: .9s; }
+  @keyframes adrise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-340px); opacity: 0; } }
+  .ad-claim { width: calc(100% - 28px); margin: 14px; justify-content: center; font-size: 16px; padding: 13px; display: none; }
   .shopcats { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
   .catbtn { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 13px; white-space: nowrap; border-radius: 20px; border: 2px solid var(--line); background: var(--card-2); color: var(--ink-soft); padding: 8px 14px; cursor: pointer; }
   .catbtn[aria-selected="true"] { background: var(--ginger); color: #fff; border-color: var(--ginger); }
@@ -252,6 +285,7 @@
     <button class="tab" role="tab" aria-selected="true" id="tab-game" onclick="switchTab('game')">🎮 게임</button>
     <button class="tab" role="tab" aria-selected="false" id="tab-shop" onclick="switchTab('shop')">🛒 상점</button>
     <button class="tab" role="tab" aria-selected="false" id="tab-rank" onclick="switchTab('rank')">🏅 랭킹</button>
+    <button class="tab" role="tab" aria-selected="false" id="tab-free" onclick="switchTab('free')">🎁 무료</button>
   </div>
 
   <!-- GAME -->
@@ -312,12 +346,37 @@
     </div>
     <div id="lb-list"></div>
   </section>
+
+  <!-- FREE COINS -->
+  <section class="panel" id="panel-free" role="tabpanel" aria-labelledby="tab-free">
+    <div class="free-card">
+      <div class="free-ico">🎁</div>
+      <h2 class="rounded">무료 코인 받기</h2>
+      <p>짧은 <b>영상</b>을 끝까지 보면 <b>🪙 50코인</b>을 드려요!<br>하루 최대 <b>5번</b>까지 받을 수 있어요.</p>
+      <div class="free-remain">오늘 남은 횟수 <span id="free-left" class="num">5</span> / 5</div>
+      <button class="btn primary free-btn" id="free-watch" onclick="watchAd()">📺 영상 보고 +50 코인</button>
+      <p class="free-note" id="free-note"></p>
+    </div>
+  </section>
 </div>
 
 <div id="toast"></div>
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
 <div class="modal-bg" id="tut-bg"><div class="modal tut-card" id="tut"></div></div>
 <div id="coach" class="coach"></div>
+<div class="modal-bg" id="ad-bg">
+  <div class="ad" id="ad">
+    <div class="ad-top"><span class="ad-label">샘플 광고 · 프로토타입</span><span class="ad-count" id="ad-count">보상까지 10초</span></div>
+    <div class="ad-scene">
+      <div class="ad-coins"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div>
+      <img class="ad-cookie" id="ad-cookie" alt="">
+      <div class="ad-headline rounded">🍪 쿠키 왕국 대모험!</div>
+      <div class="ad-sub">전설의 쿠키들과 함께 달려요</div>
+      <div class="ad-cta rounded" onclick="toast('샘플 광고예요 😉')">무료로 시작하기 ▶</div>
+    </div>
+    <button class="btn primary ad-claim" id="ad-claim" onclick="claimAd()">🪙 +50 코인 받기</button>
+  </div>
+</div>
 
 <script>
 /* ═══════════════ 리더보드 설정 ═══════════════
@@ -389,6 +448,7 @@ const DEFAULT = {
   ownedSkins: ["brave"], skin: "brave", ownedThemes: ["classic"], theme: "classic",
   inv: { hint: 1, safe: 1, x2: 0 }, x2armed: false,
   name: "", pid: "", lifetimeCoins: 0, bestLevel: 1, tutorialDone: false,
+  adDate: "", adToday: 0,
 };
 let G = Object.assign({}, DEFAULT, load() || {});
 G.inv = Object.assign({ hint: 0, safe: 0, x2: 0 }, G.inv || {});
@@ -676,6 +736,45 @@ function promptName() {
   inp.onkeydown = (e) => { if (e.key === "Enter") done(); };
 }
 
+/* ═══════════════ 무료 코인 (샘플 광고) ═══════════════ */
+const AD_REWARD = 50, AD_DAILY_MAX = 5, AD_SECONDS = 10;
+let adTimer = null, adDone = false;
+function todayStr() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function checkAdDay() { if (G.adDate !== todayStr()) { G.adDate = todayStr(); G.adToday = 0; save(); } }
+function renderFree() {
+  checkAdDay();
+  const left = Math.max(0, AD_DAILY_MAX - G.adToday);
+  $("free-left").textContent = left;
+  $("free-watch").disabled = left <= 0;
+  $("free-note").textContent = left <= 0
+    ? "오늘 횟수를 모두 사용했어요. 날짜가 바뀌면 다시 5번 충전돼요! 🌙"
+    : "프로토타입: 실제 광고 대신 샘플 영상이 재생돼요.";
+}
+function watchAd() {
+  checkAdDay();
+  if (AD_DAILY_MAX - G.adToday <= 0) return toast("오늘 횟수를 다 썼어요!");
+  adDone = false;
+  let sec = AD_SECONDS;
+  const badge = $("ad-count"), claim = $("ad-claim");
+  claim.style.display = "none";
+  badge.textContent = `보상까지 ${sec}초`;
+  $("ad-bg").classList.add("show");
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    sec--;
+    if (sec > 0) { badge.textContent = `보상까지 ${sec}초`; }
+    else { clearInterval(adTimer); badge.textContent = "✅ 시청 완료!"; adDone = true; claim.style.display = "inline-flex"; claim.focus(); }
+  }, 1000);
+}
+function claimAd() {
+  if (!adDone) return;
+  G.coins += AD_REWARD; G.adToday++; save();
+  renderStatus(); renderFree();
+  clearInterval(adTimer); adDone = false;
+  $("ad-bg").classList.remove("show");
+  toast(`🪙 +${AD_REWARD} 코인 획득!`);
+}
+
 /* ═══════════════ 모달 / 탭 ═══════════════ */
 function showModal({ big, title, html, btn, onClose }) {
   const m = $("modal");
@@ -685,9 +784,10 @@ function showModal({ big, title, html, btn, onClose }) {
   $("modal-btn").focus();
 }
 function switchTab(which) {
-  ["game", "shop", "rank"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === which); $("panel-" + t).classList.toggle("active", t === which); });
+  ["game", "shop", "rank", "free"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === which); $("panel-" + t).classList.toggle("active", t === which); });
   if (which === "shop") renderShop();
   else if (which === "rank") { renderMe(); refreshBoard(); }
+  else if (which === "free") renderFree();
   else { renderBoard(); renderControls(); }
 }
 
@@ -784,6 +884,8 @@ function applyHighlight(h) {
 }
 
 /* ═══════════════ 초기화 ═══════════════ */
+checkAdDay();
+document.getElementById("ad-cookie").src = BRAVE_IMG;
 renderStatus(); newRound(false); renderControls();
 if (!G.tutorialDone) openTut();
 </script>
