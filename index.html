@@ -64,9 +64,9 @@
   .stat.coin .v { color: var(--coin); } .stat.jelly .v { color: var(--jelly); }
   .stat.heart .v { color: var(--straw); } .stat.level .v { color: var(--ginger); }
 
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab {
-    flex: 1; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 14px; font-weight: 800;
+    flex: 1 1 0; min-width: 0; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 14px; font-weight: 800;
     padding: 11px 3px; border-radius: 14px; border: 2px solid var(--line); background: var(--card-2);
     color: var(--ink-soft); cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s, background .15s, color .15s;
   }
