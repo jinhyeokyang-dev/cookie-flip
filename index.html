@@ -297,8 +297,6 @@
   .rules-body ul { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
   .rules-body li { font-size: 13.5px; line-height: 1.5; color: var(--ink); }
   .rules-body b { color: var(--ginger-dark); }
-  /* 전체 1.3배 확대 (충분히 넓은 화면에서만 — 모바일 가로 스크롤 방지) */
-  @media (min-width: 600px) { .wrap { zoom: 1.3; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
@@ -935,7 +933,17 @@ function applyHighlight(h) {
   if (el) { el.classList.add("tut-target"); try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
 }
 
+/* ═══════════════ 해상도 자동 맞춤 ═══════════════ */
+// 디자인 기준 폭 640px. 뷰포트가 넓을수록 비례 확대(최대 2.1×), 640 이하(모바일)는 1× 유지.
+function fitScale() {
+  const base = 640, vw = window.innerWidth;
+  const z = vw > base ? Math.min((vw / base) * 0.96, 2.1) : 1;
+  document.body.style.zoom = z;
+}
+window.addEventListener("resize", fitScale);
+
 /* ═══════════════ 초기화 ═══════════════ */
+fitScale();
 checkAdDay();
 document.getElementById("ad-cookie").src = BRAVE_IMG;
 renderStatus(); newRound(false); renderControls();
