@@ -106,7 +106,7 @@
   .cell.tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 2; }
   .cell.flipped { background: var(--card); border: 2px solid var(--line); color: var(--ink); box-shadow: inset 0 2px 6px var(--shadow); animation: pop .25s ease; }
   @keyframes pop { 0% { transform: scale(.6) rotate(-8deg); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-  .cell.flipped.n1 { color: var(--ink-soft); } .cell.flipped.n2 { color: var(--mint); } .cell.flipped.n3 { color: var(--straw); }
+  .cell.flipped.n1 { color: var(--ink-soft); } .cell.flipped.n2 { color: var(--mint); } .cell.flipped.n3 { color: var(--straw); } .cell.flipped.n4 { color: var(--jelly); }
   .cell.cookie { background: radial-gradient(circle at 40% 35%, #FFF, var(--straw)); border: 2px solid var(--straw); font-size: clamp(20px, 6vw, 34px); animation: shake .4s ease; }
   .cell.cookie.has-img { background: radial-gradient(circle at 50% 45%, #FFE1E7, #FFC2CE); }
   .cell.cookie.has-img::after { content: ""; position: absolute; inset: 5%; background-image: var(--skin-img); background-size: contain; background-position: center; background-repeat: no-repeat; filter: drop-shadow(0 2px 3px rgba(120,30,45,.35)); }
@@ -123,6 +123,17 @@
   .hint .bombs { font-size: clamp(10px, 2.6vw, 13px); font-weight: 700; display: flex; align-items: center; gap: 1px; opacity: .95; }
   .hint.corner { background: transparent; box-shadow: none; }
 
+  /* 게임판 + 오른쪽 부스터 패널 */
+  .play { display: flex; gap: 10px; align-items: stretch; }
+  .play .board { flex: 1 1 auto; min-width: 0; }
+  .boosters { display: flex; flex-direction: column; gap: 10px; flex: 0 0 84px; width: 84px; }
+  .boost { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px; border: 2px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; transition: transform .08s; }
+  .boost:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  .boost:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .boost:disabled { opacity: .4; cursor: not-allowed; }
+  .boost .bi { font-size: 28px; line-height: 1; }
+  .boost .bl { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .boost .cnt { position: absolute; top: -7px; right: -7px; background: var(--straw); color: #fff; border-radius: 20px; font-size: 12px; padding: 1px 8px; font-weight: 800; box-shadow: 0 2px 4px var(--shadow); }
   .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .btn { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 14px; border-radius: 13px; border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 12px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s; display: inline-flex; align-items: center; gap: 6px; }
   .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
@@ -190,6 +201,9 @@
   /* ── Leaderboard ── */
   .lb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
   .lb-head h2 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin: 0; font-size: 20px; }
+  .wip { font-size: 12px; font-weight: 800; color: #fff; background: var(--straw); padding: 2px 8px; border-radius: 8px; vertical-align: middle; margin-left: 4px; }
+  .tab-wip { position: relative; overflow: visible; }
+  .tab-wip::after { content: "개발중"; position: absolute; top: -7px; right: 0; background: var(--straw); color: #fff; font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 8px; box-shadow: 0 1px 3px var(--shadow); }
   .banner { font-size: 12px; border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.5; border: 2px solid var(--line); background: var(--card-2); color: var(--ink-soft); }
   .banner.warn { border-color: var(--coin); background: rgba(245,166,35,.12); }
   .banner.ok { border-color: var(--mint); background: rgba(79,199,154,.12); }
@@ -284,7 +298,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" id="tab-game" onclick="switchTab('game')">🎮 게임</button>
     <button class="tab" role="tab" aria-selected="false" id="tab-shop" onclick="switchTab('shop')">🛒 상점</button>
-    <button class="tab" role="tab" aria-selected="false" id="tab-rank" onclick="switchTab('rank')">🏅 랭킹</button>
+    <button class="tab tab-wip" role="tab" aria-selected="false" id="tab-rank" onclick="switchTab('rank')">🏅 랭킹</button>
     <button class="tab" role="tab" aria-selected="false" id="tab-free" onclick="switchTab('free')">🎁 무료</button>
   </div>
 
@@ -294,29 +308,32 @@
       <div><div class="lbl">이번 판 코인</div><div class="amt num" id="round-amt">0</div></div>
       <div class="goal">
         <div>레벨 <b id="round-level" class="num">1</b></div>
-        <div class="remain">남은 <b>×2·×3</b> <span id="round-left" class="num">0</span></div>
+        <div class="remain">남은 <b>배수칸</b> <span id="round-left" class="num">0</span></div>
       </div>
     </div>
-    <div class="board" id="board" aria-label="게임 보드"></div>
+    <div class="play">
+      <div class="board" id="board" aria-label="게임 보드"></div>
+      <div class="boosters" aria-label="부스터">
+        <button class="boost" id="ctl-hint" onclick="useBooster('hint')"><span class="bi">🔍</span><span class="bl">힌트</span><span class="cnt num" id="cnt-hint">0</span></button>
+        <button class="boost" id="ctl-safe" onclick="useBooster('safe')"><span class="bi">🎯</span><span class="bl">안전</span><span class="cnt num" id="cnt-safe">0</span></button>
+        <button class="boost" id="ctl-x2" onclick="useBooster('x2')"><span class="bi">✨</span><span class="bl">2배</span><span class="cnt num" id="cnt-x2">0</span></button>
+      </div>
+    </div>
     <div class="controls">
       <button class="btn" id="ctl-memo" onclick="toggleMemo()">✏️ 메모</button>
-      <button class="btn" id="ctl-hint" onclick="useBooster('hint')">🔍 힌트<span class="cnt num" id="cnt-hint">0</span></button>
-      <button class="btn" id="ctl-safe" onclick="useBooster('safe')">🎯 안전<span class="cnt num" id="cnt-safe">0</span></button>
-      <button class="btn" id="ctl-x2" onclick="useBooster('x2')">✨ 2배<span class="cnt num" id="cnt-x2">0</span></button>
       <button class="btn primary" onclick="newRound(true)">🔄 새 판</button>
       <button class="btn" onclick="openTut()">❓ 튜토리얼</button>
     </div>
     <p class="hintnote">
       <b>규칙</b> · 각 줄의 진저브레드 판에는 그 줄 <b>숫자 합계</b>(큰 숫자)와 <b>쿠키 수</b>(🍪)가 적혀 있어요.
-      숫자칸을 뒤집으면 코인이 <b>곱해지고</b>, 그 판의 <b>×2·×3을 모두</b> 뒤집으면 레벨 클리어! ✏️ 메모(우클릭·길게 누르기)로 칸에 표시만 남길 수 있어요.
+      숫자칸을 뒤집으면 코인이 <b>곱해지고</b>, 그 판의 <b>배수칸(×2·×3, 스테이지 3부터 ×4)을 모두</b> 뒤집으면 레벨 클리어! ✏️ 메모(우클릭·길게 누르기)로 칸에 표시만 남길 수 있어요.
     </p>
   </section>
 
   <!-- SHOP -->
   <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
     <div class="shopcats" role="tablist">
-      <button class="catbtn" role="tab" aria-selected="true" onclick="switchCat('skins',this)">🍪 쿠키 스킨</button>
-      <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('boosters',this)">✨ 부스터</button>
+      <button class="catbtn" role="tab" aria-selected="true" onclick="switchCat('boosters',this)">✨ 부스터</button>
       <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('themes',this)">🎨 테마</button>
       <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('hearts',this)">❤️ 하트</button>
     </div>
@@ -326,14 +343,13 @@
   <!-- RANK -->
   <section class="panel" id="panel-rank" role="tabpanel" aria-labelledby="tab-rank">
     <div class="lb-head">
-      <h2 class="rounded">🏅 팀 랭킹</h2>
-      <button class="btn" onclick="refreshBoard()">🔄 새로고침</button>
+      <h2 class="rounded">🏅 팀 랭킹 <span class="wip">개발중</span></h2>
     </div>
-    <div id="lb-banner" class="banner">랭킹을 불러오는 중…</div>
+    <div class="banner warn">🚧 <b>아직 개발 중인 기능이에요.</b> 팀 랭킹(친구들과 점수 경쟁)은 추후 제공될 예정이며, 지금은 <b>동작하지 않습니다</b>. 아래는 내 진행 상황 미리보기예요.</div>
     <div class="mecard">
       <div class="who">
         <span id="me-name">이름 없음</span>
-        <small id="me-sub">이름을 정하고 팀 랭킹에 도전하세요</small>
+        <small id="me-sub">내 현재 기록 (로컬)</small>
       </div>
       <div class="mestats">
         <div><div class="n num" id="me-level">1</div><div class="l">최고 레벨</div></div>
@@ -341,10 +357,10 @@
       </div>
     </div>
     <div class="controls" style="margin: 0 0 14px;">
-      <button class="btn" onclick="promptName()">✏️ 이름 변경</button>
-      <button class="btn primary" id="btn-submit" onclick="submitScore(true)">📤 내 점수 등록</button>
+      <button class="btn" disabled>✏️ 이름 변경</button>
+      <button class="btn primary" disabled>📤 내 점수 등록</button>
     </div>
-    <div id="lb-list"></div>
+    <div id="lb-list"><div class="lb-empty">🏗️ 팀 랭킹 보드는 준비 중이에요.<br>조금만 기다려 주세요!</div></div>
   </section>
 
   <!-- FREE COINS -->
@@ -429,12 +445,12 @@ const LEVELS = [
   { bombs: 6,  twos: 3, threes: 1 }, { bombs: 7,  twos: 3, threes: 2 }, { bombs: 8,  twos: 4, threes: 2 }, { bombs: 9,  twos: 4, threes: 3 }, { bombs: 10, twos: 5, threes: 3 },
   // ── 스테이지 2 · 6×6 ──
   { bombs: 11, twos: 4, threes: 2 }, { bombs: 12, twos: 4, threes: 3 }, { bombs: 13, twos: 5, threes: 3 }, { bombs: 14, twos: 5, threes: 4 }, { bombs: 15, twos: 6, threes: 4 },
-  // ── 스테이지 3 · 6×6 ──
-  { bombs: 16, twos: 5, threes: 3 }, { bombs: 17, twos: 5, threes: 4 }, { bombs: 18, twos: 6, threes: 4 }, { bombs: 19, twos: 6, threes: 4 }, { bombs: 20, twos: 6, threes: 5 },
+  // ── 스테이지 3 · 6×6 (여기부터 ×4 등장) ──
+  { bombs: 15, twos: 5, threes: 3, fours: 1 }, { bombs: 16, twos: 5, threes: 3, fours: 1 }, { bombs: 17, twos: 5, threes: 4, fours: 1 }, { bombs: 18, twos: 6, threes: 4, fours: 1 }, { bombs: 19, twos: 6, threes: 4, fours: 2 },
   // ── 스테이지 4 · 6×6 (하드코어) ──
-  { bombs: 20, twos: 5, threes: 4 }, { bombs: 21, twos: 6, threes: 4 }, { bombs: 22, twos: 6, threes: 4 }, { bombs: 22, twos: 6, threes: 5 }, { bombs: 23, twos: 6, threes: 5 },
+  { bombs: 19, twos: 5, threes: 4, fours: 1 }, { bombs: 20, twos: 5, threes: 4, fours: 2 }, { bombs: 21, twos: 6, threes: 4, fours: 2 }, { bombs: 22, twos: 5, threes: 4, fours: 2 }, { bombs: 22, twos: 6, threes: 4, fours: 2 },
   // ── 스테이지 5 · 6×6 (최고 난이도) ──
-  { bombs: 22, twos: 5, threes: 4 }, { bombs: 22, twos: 6, threes: 4 }, { bombs: 23, twos: 6, threes: 4 }, { bombs: 23, twos: 6, threes: 5 }, { bombs: 24, twos: 6, threes: 4 },
+  { bombs: 21, twos: 5, threes: 4, fours: 2 }, { bombs: 22, twos: 5, threes: 4, fours: 2 }, { bombs: 22, twos: 5, threes: 4, fours: 3 }, { bombs: 23, twos: 4, threes: 4, fours: 3 }, { bombs: 23, twos: 5, threes: 3, fours: 3 },
 ];
 const MAX_LEVEL = LEVELS.length, BASE_HEARTS = 3, MAX_HEARTS = 5;
 function stageOf(level) { return Math.floor((Math.min(Math.max(level, 1), MAX_LEVEL) - 1) / 5) + 1; }
@@ -473,6 +489,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function genBoard(info) {
   const total = info.n * info.n;
   const cells = new Array(total).fill(1), pos = shuffle([...Array(total).keys()]); let i = 0;
+  for (let t = 0; t < (info.fours || 0); t++) cells[pos[i++]] = 4;
   for (let t = 0; t < info.threes; t++) cells[pos[i++]] = 3;
   for (let t = 0; t < info.twos; t++) cells[pos[i++]] = 2;
   for (let b = 0; b < info.bombs; b++) cells[pos[i++]] = 0;
@@ -598,7 +615,7 @@ function useBooster(id) {
 }
 
 /* ═══════════════ 상점 ═══════════════ */
-let curCat = "skins";
+let curCat = "boosters";
 function switchCat(cat, btn) { curCat = cat; document.querySelectorAll(".catbtn").forEach(b => b.setAttribute("aria-selected", b === btn)); renderShop(); }
 function has(cur, price) { return (cur === "coins" ? G.coins : G.jelly) >= price; }
 function spend(cur, price) { if (cur === "coins") G.coins -= price; else G.jelly -= price; }
@@ -786,7 +803,7 @@ function showModal({ big, title, html, btn, onClose }) {
 function switchTab(which) {
   ["game", "shop", "rank", "free"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === which); $("panel-" + t).classList.toggle("active", t === which); });
   if (which === "shop") renderShop();
-  else if (which === "rank") { renderMe(); refreshBoard(); }
+  else if (which === "rank") { renderMe(); }
   else if (which === "free") renderFree();
   else { renderBoard(); renderControls(); }
 }
