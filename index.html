@@ -186,6 +186,33 @@
   .modal p b { color: var(--coin); font-variant-numeric: tabular-nums; }
   .modal input { width: 100%; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card-2); color: var(--ink); margin-bottom: 14px; font-family: inherit; }
   .modal input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  /* ── 튜토리얼 ── */
+  .tut-card { max-width: 400px; text-align: left; position: relative; }
+  .tut-card .big { text-align: center; } .tut-card h2 { text-align: center; }
+  .tut-dots { display: flex; gap: 6px; justify-content: center; margin: 0 0 16px; }
+  .tut-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: all .2s; }
+  .tut-dot.on { background: var(--coin); width: 22px; border-radius: 5px; }
+  .tut-skip { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--ink-soft); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .tut-skip:hover { color: var(--ink); }
+  .tut-skip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .tut-list { margin: 0 0 18px; padding-left: 20px; display: flex; flex-direction: column; gap: 9px; }
+  .tut-list li { font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .tut-list b { color: var(--ginger-dark); }
+  .tut-legend { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 18px; }
+  .tut-row { display: flex; align-items: center; gap: 12px; }
+  .tut-row > div { font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .tut-row b { color: var(--ginger-dark); } .tut-row small { color: var(--ink-soft); font-size: 12px; }
+  .tut-emo { font-size: 26px; min-width: 44px; text-align: center; flex: 0 0 auto; }
+  .mini { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 18px; flex: 0 0 auto; position: relative; }
+  .mini.hint { background: linear-gradient(180deg, var(--ginger), var(--ginger-dark)); color: #fff; flex-direction: column; gap: 0; }
+  .mini.hint .sum { font-size: 16px; line-height: 1; } .mini.hint .bombs { font-size: 9px; }
+  .mini.flipped { background: var(--card); border: 2px solid var(--line); box-shadow: inset 0 2px 5px var(--shadow); }
+  .mini.flipped.n1 { color: var(--ink-soft); } .mini.flipped.n2 { color: var(--mint); } .mini.flipped.n3 { color: var(--straw); }
+  .mini.cookie { background: radial-gradient(circle at 50% 45%, #FFE1E7, #FFC2CE); border: 2px solid var(--straw); }
+  .mini.cookie img { width: 82%; height: 82%; object-fit: contain; }
+  .tut-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .tut-actions .btn { flex: 1; justify-content: center; font-size: 15px; padding: 12px; }
+  .btn.ghost { background: var(--card-2); color: var(--ink-soft); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
@@ -221,6 +248,7 @@
       <button class="btn" id="ctl-safe" onclick="useBooster('safe')">🎯 안전<span class="cnt num" id="cnt-safe">0</span></button>
       <button class="btn" id="ctl-x2" onclick="useBooster('x2')">✨ 2배<span class="cnt num" id="cnt-x2">0</span></button>
       <button class="btn primary" onclick="newRound(true)">🔄 새 판</button>
+      <button class="btn" onclick="openTut()">❓ 튜토리얼</button>
     </div>
     <p class="hintnote">
       <b>규칙</b> · 각 줄의 진저브레드 판에는 그 줄 <b>숫자 합계</b>(큰 숫자)와 <b>쿠키 수</b>(🍪)가 적혀 있어요.
@@ -266,6 +294,7 @@
 
 <div id="toast"></div>
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+<div class="modal-bg" id="tut-bg"><div class="modal tut-card" id="tut"></div></div>
 
 <script>
 /* ═══════════════ 리더보드 설정 ═══════════════
@@ -336,7 +365,7 @@ const DEFAULT = {
   coins: 200, jelly: 5, hearts: BASE_HEARTS, level: 1,
   ownedSkins: ["brave"], skin: "brave", ownedThemes: ["classic"], theme: "classic",
   inv: { hint: 1, safe: 1, x2: 0 }, x2armed: false,
-  name: "", pid: "", lifetimeCoins: 0, bestLevel: 1,
+  name: "", pid: "", lifetimeCoins: 0, bestLevel: 1, tutorialDone: false,
 };
 let G = Object.assign({}, DEFAULT, load() || {});
 G.inv = Object.assign({ hint: 0, safe: 0, x2: 0 }, G.inv || {});
@@ -637,6 +666,74 @@ function switchTab(which) {
   else { renderBoard(); renderControls(); }
 }
 
+/* ═══════════════ 튜토리얼 ═══════════════ */
+let tutIdx = 0;
+function tutSteps() {
+  return [
+    null, // 0 = 환영 화면 (별도 처리)
+    { title: "① 어떻게 플레이하나요?", body:
+      `<ul class="tut-list">
+        <li>칸을 눌러 <b>뒤집어요</b>.</li>
+        <li>숫자칸 <b>1·2·3</b>을 뒤집으면 이번 판 코인이 <b>곱해져요</b>. (1은 ×1이라 안전칸)</li>
+        <li>그 판의 <b>×2·×3을 전부</b> 뒤집으면 <b>레벨 클리어!</b> 🎉</li>
+        <li><b>용감한 쿠키(폭탄)</b>를 밟으면 하트 1개 소모, 이번 판 코인은 사라져요 💥</li>
+        <li>하트가 0이 되면 1-1로 돌아가요 (코인·젤리·랭킹은 유지)</li>
+        <li>애매한 칸은 ✏️ <b>메모</b>로 표시 — 우클릭 / 길게 누르기</li>
+      </ul>` },
+    { title: "② 숫자와 그림의 의미", body:
+      `<div class="tut-legend">
+        <div class="tut-row"><span class="mini hint"><span class="sum num">5</span><span class="bombs num">🍪2</span></span><div>줄 끝 <b>진저브레드 판</b><br><small>큰 숫자 = 그 줄 <b>숫자 합계</b> · 🍪 = 그 줄 <b>쿠키(폭탄) 수</b></small></div></div>
+        <div class="tut-row"><span class="mini flipped n1">1</span><div><b>1</b> — 곱해도 그대로인 <b>안전칸</b></div></div>
+        <div class="tut-row"><span class="mini flipped n2">2</span><span class="mini flipped n3">3</span><div><b>2·3</b> — 코인 배수! 이걸 <b>전부</b> 찾으면 클리어</div></div>
+        <div class="tut-row"><span class="mini cookie"><img src="${BRAVE_IMG}" alt=""></span><div><b>용감한 쿠키</b> — 폭탄! 밟으면 하트가 깎여요</div></div>
+        <div class="tut-row"><span class="tut-emo">🧠</span><div>합계와 폭탄 수를 <b>대조</b>하면 안전칸을 <b>추리</b>할 수 있어요</div></div>
+      </div>` },
+    { title: "③ 상점에는 뭐가 있나요?", body:
+      `<div class="tut-legend">
+        <div class="tut-row"><span class="tut-emo">🪙🫐</span><div><b>재화 2종</b> — 🪙코인(게임에서 획득) · 🫐젤리(레벨 클리어 보상)</div></div>
+        <div class="tut-row"><span class="tut-emo">🍪</span><div><b>쿠키 스킨</b> — 폭탄칸 캐릭터를 바꿔요</div></div>
+        <div class="tut-row"><span class="tut-emo">✨</span><div><b>부스터</b> — 힌트 렌즈 · 안전 뒤집기 · 코인 2배</div></div>
+        <div class="tut-row"><span class="tut-emo">🎨</span><div><b>보드 테마</b> — 판 배경을 꾸며요</div></div>
+        <div class="tut-row"><span class="tut-emo">❤️</span><div><b>하트</b> — 목숨을 추가·회복해요 (최대 5)</div></div>
+      </div>` },
+  ];
+}
+function openTut() { tutIdx = 0; renderTut(); $("tut-bg").classList.add("show"); }
+function endTut() { G.tutorialDone = true; save(); $("tut-bg").classList.remove("show"); }
+function tutNext() { tutIdx++; if (tutIdx > 3) return endTut(); renderTut(); }
+function tutPrev() { if (tutIdx > 1) { tutIdx--; renderTut(); } }
+function renderTut() {
+  const el = $("tut");
+  if (tutIdx === 0) {
+    el.innerHTML =
+      `<div class="big"><img src="${BRAVE_IMG}" alt="용감한 쿠키" style="width:76px;height:76px;object-fit:contain"></div>
+       <h2 class="rounded">환영해요! 🍪</h2>
+       <p>「용감한 쿠키 뒤집기」에 오신 걸 환영해요.<br>30초 튜토리얼로 노는 법을 볼까요?</p>
+       <div class="tut-actions">
+         <button class="btn ghost" id="tut-skip0">건너뛰기</button>
+         <button class="btn primary" id="tut-go">튜토리얼 진행하기</button>
+       </div>`;
+    $("tut-go").onclick = tutNext; $("tut-skip0").onclick = endTut; $("tut-go").focus();
+    return;
+  }
+  const s = tutSteps()[tutIdx], last = tutIdx === 3;
+  const dots = [1, 2, 3].map(i => `<span class="tut-dot ${i === tutIdx ? "on" : ""}"></span>`).join("");
+  el.innerHTML =
+    `<button class="tut-skip" id="tut-skip">건너뛰기</button>
+     <h2 class="rounded">${s.title}</h2>
+     <div class="tut-dots">${dots}</div>
+     ${s.body}
+     <div class="tut-actions">
+       ${tutIdx > 1 ? `<button class="btn ghost" id="tut-prev">← 이전</button>` : ``}
+       <button class="btn primary" id="tut-next">${last ? "게임 시작! 🎮" : "다음 →"}</button>
+     </div>`;
+  $("tut-skip").onclick = endTut;
+  $("tut-next").onclick = tutNext;
+  if (tutIdx > 1) $("tut-prev").onclick = tutPrev;
+  $("tut-next").focus();
+}
+
 /* ═══════════════ 초기화 ═══════════════ */
 renderStatus(); newRound(false); renderControls();
+if (!G.tutorialDone) openTut();
 </script>
