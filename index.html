@@ -1,0 +1,614 @@
+<title>용감한 쿠키 뒤집기</title>
+<style>
+  :root {
+    --cream: #FBEBD4; --cream-2: #FFF6E8; --ink: #4A3524; --ink-soft: #7A5C40;
+    --ginger: #B5793C; --ginger-dark: #8A5626; --coin: #F5A623; --coin-lite: #FFC64B;
+    --straw: #E8506B; --jelly: #8B5CF6; --mint: #4FC79A;
+    --line: rgba(138,86,38,.22); --card: #FFFFFF; --card-2: #FFF9F0;
+    --tile: #FFE7BE; --tile-edge: #E0A94C; --shadow: rgba(138,86,38,.28);
+    --board-bg: radial-gradient(circle at 30% 20%, #FFE3AD, #EFB25C);
+    --ok: #3F9A57; --focus: #2B6CE8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --cream: #241811; --cream-2: #2E2016; --ink: #F6E7D2; --ink-soft: #C6A985;
+      --ginger: #D89A54; --ginger-dark: #C08640; --line: rgba(216,154,84,.25);
+      --card: #33241A; --card-2: #3C2C1F; --tile: #4A3320; --tile-edge: #6E4A24;
+      --shadow: rgba(0,0,0,.5); --board-bg: radial-gradient(circle at 30% 20%, #55381F, #38220F);
+      --focus: #7FA8FF;
+    }
+  }
+  :root[data-theme="light"] {
+    --cream: #FBEBD4; --cream-2: #FFF6E8; --ink: #4A3524; --ink-soft: #7A5C40;
+    --ginger: #B5793C; --ginger-dark: #8A5626; --line: rgba(138,86,38,.22);
+    --card: #FFFFFF; --card-2: #FFF9F0; --tile: #FFE7BE; --tile-edge: #E0A94C;
+    --shadow: rgba(138,86,38,.28); --board-bg: radial-gradient(circle at 30% 20%, #FFE3AD, #EFB25C);
+    --focus: #2B6CE8;
+  }
+  :root[data-theme="dark"] {
+    --cream: #241811; --cream-2: #2E2016; --ink: #F6E7D2; --ink-soft: #C6A985;
+    --ginger: #D89A54; --ginger-dark: #C08640; --line: rgba(216,154,84,.25);
+    --card: #33241A; --card-2: #3C2C1F; --tile: #4A3320; --tile-edge: #6E4A24;
+    --shadow: rgba(0,0,0,.5); --board-bg: radial-gradient(circle at 30% 20%, #55381F, #38220F);
+    --focus: #7FA8FF;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(245,166,35,.14), transparent 40%),
+      radial-gradient(circle at 88% 90%, rgba(232,80,107,.12), transparent 42%),
+      var(--cream);
+    color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .rounded { font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 56px; }
+
+  .title { text-align: center; margin: 6px 0 14px; }
+  .title h1 {
+    font-family: ui-rounded, "SF Pro Rounded", "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-size: clamp(26px, 7vw, 40px); font-weight: 800; margin: 0; letter-spacing: -.5px;
+    color: var(--ginger-dark); text-shadow: 0 2px 0 rgba(255,255,255,.5), 0 3px 6px var(--shadow); text-wrap: balance;
+  }
+  :root[data-theme="dark"] .title h1 { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  @media (prefers-color-scheme: dark) { .title h1 { text-shadow: 0 2px 8px rgba(0,0,0,.6); } }
+  .title p { margin: 4px 0 0; color: var(--ink-soft); font-size: 13px; }
+
+  .status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 8px 6px; text-align: center; box-shadow: 0 3px 0 var(--shadow); }
+  .stat .k { font-size: 11px; color: var(--ink-soft); font-weight: 700; letter-spacing: .3px; }
+  .stat .v { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 20px; font-weight: 800; line-height: 1.15; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .stat.coin .v { color: var(--coin); } .stat.jelly .v { color: var(--jelly); }
+  .stat.heart .v { color: var(--straw); } .stat.level .v { color: var(--ginger); }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 15px; font-weight: 800;
+    padding: 11px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--card-2);
+    color: var(--ink-soft); cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s, background .15s, color .15s;
+  }
+  .tab[aria-selected="true"] { background: linear-gradient(180deg, var(--coin-lite), var(--coin)); color: #4a2d05; border-color: var(--coin); }
+  .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  .tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .roundbar { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; box-shadow: 0 3px 0 var(--shadow); }
+  .roundbar .lbl { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+  .roundbar .amt { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 26px; font-weight: 800; color: var(--coin); font-variant-numeric: tabular-nums; }
+  .roundbar .goal { font-size: 12px; color: var(--ink-soft); text-align: right; }
+  .roundbar .goal b { color: var(--ink); }
+
+  .board {
+    background: var(--board-bg); border: 3px solid var(--tile-edge); border-radius: 22px; padding: 10px;
+    box-shadow: 0 6px 0 var(--shadow), inset 0 2px 8px rgba(255,255,255,.25);
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; aspect-ratio: 1 / 1; user-select: none; touch-action: manipulation;
+  }
+  .cell { position: relative; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; cursor: pointer; aspect-ratio: 1/1; border: none; padding: 0; font-size: clamp(18px, 5vw, 30px); }
+  .cell.tile { background: linear-gradient(180deg, #FFF0CF, var(--tile)); border: 2px solid var(--tile-edge); box-shadow: 0 3px 0 rgba(160,110,40,.5), inset 0 2px 4px rgba(255,255,255,.6); color: transparent; transition: transform .07s; }
+  .cell.tile::after { content: ""; position: absolute; inset: 22% 22% auto 22%; height: 40%; border-radius: 6px; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.5), transparent 70%); opacity: .5; }
+  .cell.tile:hover { transform: translateY(-2px); }
+  .cell.tile:active { transform: translateY(1px); }
+  .cell.tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 2; }
+  .cell.flipped { background: var(--card); border: 2px solid var(--line); color: var(--ink); box-shadow: inset 0 2px 6px var(--shadow); animation: pop .25s ease; }
+  @keyframes pop { 0% { transform: scale(.6) rotate(-8deg); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .cell.flipped.n1 { color: var(--ink-soft); } .cell.flipped.n2 { color: var(--mint); } .cell.flipped.n3 { color: var(--straw); }
+  .cell.cookie { background: radial-gradient(circle at 40% 35%, #FFF, var(--straw)); border: 2px solid var(--straw); font-size: clamp(20px, 6vw, 34px); animation: shake .4s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-4px) rotate(-6deg)} 40%{transform:translateX(4px) rotate(6deg)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+  .cell.reveal-hint { box-shadow: 0 0 0 3px var(--mint), 0 0 16px var(--mint); animation: glow 1s ease infinite alternate; }
+  @keyframes glow { from { box-shadow: 0 0 0 3px var(--mint); } to { box-shadow: 0 0 0 4px var(--mint), 0 0 20px var(--mint); } }
+  .memo { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; pointer-events: none; padding: 3px; }
+  .memo span { font-size: 10px; font-weight: 800; opacity: .75; display: flex; align-items: center; justify-content: center; }
+  .memo .m0 { grid-area: 1/1; color: var(--straw); } .memo .m1 { grid-area: 1/2; color: var(--ink-soft); }
+  .memo .m2 { grid-area: 2/1; color: var(--mint); } .memo .m3 { grid-area: 2/2; color: var(--straw); }
+  .hint { background: linear-gradient(180deg, var(--ginger), var(--ginger-dark)); border-radius: 13px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1/1; gap: 2px; box-shadow: inset 0 2px 4px rgba(255,255,255,.2), 0 2px 0 rgba(0,0,0,.15); }
+  .hint .sum { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: clamp(15px, 4vw, 22px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hint .bombs { font-size: clamp(10px, 2.6vw, 13px); font-weight: 700; display: flex; align-items: center; gap: 1px; opacity: .95; }
+  .hint.corner { background: transparent; box-shadow: none; }
+
+  .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 14px; border-radius: 13px; border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 12px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn .cnt { background: var(--straw); color: #fff; border-radius: 20px; font-size: 11px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+  .btn.primary { background: linear-gradient(180deg, var(--coin-lite), var(--coin)); color: #4a2d05; border-color: var(--coin); }
+  .btn.memo-on { background: linear-gradient(180deg, #C9AFFB, var(--jelly)); color: #fff; border-color: var(--jelly); }
+  .hintnote { font-size: 12px; color: var(--ink-soft); margin-top: 12px; line-height: 1.6; }
+  .hintnote b { color: var(--ink); }
+
+  .shopcats { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .catbtn { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 13px; white-space: nowrap; border-radius: 20px; border: 2px solid var(--line); background: var(--card-2); color: var(--ink-soft); padding: 8px 14px; cursor: pointer; }
+  .catbtn[aria-selected="true"] { background: var(--ginger); color: #fff; border-color: var(--ginger); }
+  .catbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .item { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px; text-align: center; box-shadow: 0 4px 0 var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+  .item .ico { font-size: 40px; line-height: 1; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .item .nm { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 15px; }
+  .item .ds { font-size: 11px; color: var(--ink-soft); line-height: 1.4; min-height: 30px; }
+  .item .buy { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 14px; border: none; border-radius: 12px; padding: 9px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s; }
+  .item .buy:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+  .item .buy:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .buy.coins { background: linear-gradient(180deg, var(--coin-lite), var(--coin)); color: #4a2d05; }
+  .buy.jelly { background: linear-gradient(180deg, #C9AFFB, var(--jelly)); color: #fff; }
+  .buy.owned { background: var(--card-2); color: var(--ink-soft); border: 2px solid var(--line); box-shadow: none; cursor: default; }
+  .buy.equipped { background: linear-gradient(180deg, #7FE0B4, var(--mint)); color: #0d3b28; }
+  .buy:disabled { opacity: .45; cursor: not-allowed; }
+  .item.owned-mark { border-color: var(--mint); }
+  .price { display: inline-flex; align-items: center; gap: 3px; justify-content: center; font-variant-numeric: tabular-nums; }
+
+  /* ── Leaderboard ── */
+  .lb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .lb-head h2 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin: 0; font-size: 20px; }
+  .banner { font-size: 12px; border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.5; border: 2px solid var(--line); background: var(--card-2); color: var(--ink-soft); }
+  .banner.warn { border-color: var(--coin); background: rgba(245,166,35,.12); }
+  .banner.ok { border-color: var(--mint); background: rgba(79,199,154,.12); }
+  .mecard { background: var(--card); border: 2px solid var(--mint); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 3px 0 var(--shadow); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mecard .who { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 16px; flex: 1; min-width: 120px; }
+  .mecard .who small { display: block; font-size: 11px; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
+  .mecard .mestats { display: flex; gap: 14px; }
+  .mecard .mestats div { text-align: center; }
+  .mecard .mestats .n { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .mecard .mestats .l { font-size: 10px; color: var(--ink-soft); }
+  .lbtable { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 3px 0 var(--shadow); border: 2px solid var(--line); }
+  .lbtable th, .lbtable td { padding: 11px 12px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .lbtable th { font-size: 11px; color: var(--ink-soft); font-weight: 700; letter-spacing: .3px; background: var(--card-2); }
+  .lbtable td.num, .lbtable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .lbtable tr:last-child td { border-bottom: none; }
+  .lbtable tr.me td { background: rgba(79,199,154,.14); font-weight: 800; }
+  .lbtable .rank { width: 44px; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; }
+  .lbtable .medal { font-size: 18px; }
+  .lb-empty { text-align: center; color: var(--ink-soft); padding: 30px 10px; font-size: 14px; }
+
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--cream); padding: 11px 20px; border-radius: 30px; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(40,25,10,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal-bg.show { display: flex; animation: fade .2s; }
+  .modal { background: var(--card); border: 3px solid var(--tile-edge); border-radius: 26px; padding: 26px 24px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.4); animation: pop .3s ease; }
+  .modal .big { font-size: 56px; margin-bottom: 6px; }
+  .modal h2 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin: 0 0 8px; font-size: 24px; }
+  .modal p { color: var(--ink-soft); margin: 0 0 18px; font-size: 14px; line-height: 1.6; }
+  .modal p b { color: var(--coin); font-variant-numeric: tabular-nums; }
+  .modal input { width: 100%; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card-2); color: var(--ink); margin-bottom: 14px; font-family: inherit; }
+  .modal input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <div class="title">
+    <h1 class="rounded">🍪 용감한 쿠키 뒤집기</h1>
+    <p>숫자를 뒤집어 코인을 곱하세요. 용감한 쿠키를 밟으면… 펑!</p>
+  </div>
+
+  <div class="status">
+    <div class="stat coin"><div class="k">🪙 코인</div><div class="v num" id="s-coins">0</div></div>
+    <div class="stat jelly"><div class="k">🫐 젤리</div><div class="v num" id="s-jelly">0</div></div>
+    <div class="stat heart"><div class="k">❤️ 하트</div><div class="v num" id="s-hearts">0</div></div>
+    <div class="stat level"><div class="k">🏆 레벨</div><div class="v num" id="s-level">1</div></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" id="tab-game" onclick="switchTab('game')">🎮 게임</button>
+    <button class="tab" role="tab" aria-selected="false" id="tab-shop" onclick="switchTab('shop')">🛒 상점</button>
+    <button class="tab" role="tab" aria-selected="false" id="tab-rank" onclick="switchTab('rank')">🏅 랭킹</button>
+  </div>
+
+  <!-- GAME -->
+  <section class="panel active" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
+    <div class="roundbar">
+      <div><div class="lbl">이번 판 코인</div><div class="amt num" id="round-amt">0</div></div>
+      <div class="goal">레벨 <b id="round-level" class="num">1</b><br>남은 ×2·×3: <b id="round-left" class="num">0</b>칸</div>
+    </div>
+    <div class="board" id="board" aria-label="게임 보드"></div>
+    <div class="controls">
+      <button class="btn" id="ctl-memo" onclick="toggleMemo()">✏️ 메모</button>
+      <button class="btn" id="ctl-hint" onclick="useBooster('hint')">🔍 힌트<span class="cnt num" id="cnt-hint">0</span></button>
+      <button class="btn" id="ctl-safe" onclick="useBooster('safe')">🎯 안전<span class="cnt num" id="cnt-safe">0</span></button>
+      <button class="btn" id="ctl-x2" onclick="useBooster('x2')">✨ 2배<span class="cnt num" id="cnt-x2">0</span></button>
+      <button class="btn primary" onclick="newRound(true)">🔄 새 판</button>
+    </div>
+    <p class="hintnote">
+      <b>규칙</b> · 각 줄의 진저브레드 판에는 그 줄 <b>숫자 합계</b>(큰 숫자)와 <b>쿠키 수</b>(🍪)가 적혀 있어요.
+      숫자칸을 뒤집으면 코인이 <b>곱해지고</b>, 그 판의 <b>×2·×3을 모두</b> 뒤집으면 레벨 클리어! ✏️ 메모(우클릭·길게 누르기)로 칸에 표시만 남길 수 있어요.
+    </p>
+  </section>
+
+  <!-- SHOP -->
+  <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
+    <div class="shopcats" role="tablist">
+      <button class="catbtn" role="tab" aria-selected="true" onclick="switchCat('skins',this)">🍪 쿠키 스킨</button>
+      <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('boosters',this)">✨ 부스터</button>
+      <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('themes',this)">🎨 테마</button>
+      <button class="catbtn" role="tab" aria-selected="false" onclick="switchCat('hearts',this)">❤️ 하트</button>
+    </div>
+    <div class="grid" id="shop-grid"></div>
+  </section>
+
+  <!-- RANK -->
+  <section class="panel" id="panel-rank" role="tabpanel" aria-labelledby="tab-rank">
+    <div class="lb-head">
+      <h2 class="rounded">🏅 팀 랭킹</h2>
+      <button class="btn" onclick="refreshBoard()">🔄 새로고침</button>
+    </div>
+    <div id="lb-banner" class="banner">랭킹을 불러오는 중…</div>
+    <div class="mecard">
+      <div class="who">
+        <span id="me-name">이름 없음</span>
+        <small id="me-sub">이름을 정하고 팀 랭킹에 도전하세요</small>
+      </div>
+      <div class="mestats">
+        <div><div class="n num" id="me-level">1</div><div class="l">최고 레벨</div></div>
+        <div><div class="n num" id="me-coins">0</div><div class="l">누적 코인</div></div>
+      </div>
+    </div>
+    <div class="controls" style="margin: 0 0 14px;">
+      <button class="btn" onclick="promptName()">✏️ 이름 변경</button>
+      <button class="btn primary" id="btn-submit" onclick="submitScore(true)">📤 내 점수 등록</button>
+    </div>
+    <div id="lb-list"></div>
+  </section>
+</div>
+
+<div id="toast"></div>
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ═══════════════ 리더보드 설정 ═══════════════
+   jsonbin.io 무료 계정으로 팀 공용 랭킹을 만듭니다.
+   1) https://jsonbin.io 가입 → 로그인
+   2) "Create Bin" → 내용에 {"scores":[]} 넣고 저장 → 주소의 Bin ID 복사
+   3) API Keys → Access Keys 에서 Read + Update 권한 키 하나 생성 → 복사
+   4) 아래 두 값을 채우면 팀 랭킹이 켜집니다. (비워두면 이 기기 전용 로컬 랭킹으로 동작)
+   ⚠️ 정적 페이지라 이 키는 소스에 노출됩니다. 사내 재미용으로만 쓰세요.
+*/
+const LEADERBOARD = {
+  binId: "",       // 예: "66a1f0e2ad19ca34f8xxxxxx"
+  accessKey: "",   // 예: "$2a$10$xxxxxxxxxxxxxxxxxxxxxx"
+};
+const LB_ENABLED = LEADERBOARD.binId && LEADERBOARD.accessKey;
+const LB_API = "https://api.jsonbin.io/v3/b/" + LEADERBOARD.binId;
+
+/* ═══════════════ 저장 ═══════════════ */
+const SAVE_KEY = "cookie_flip_v1";
+const LB_LOCAL_KEY = "cookie_flip_lb_local";
+function load() { try { const s = localStorage.getItem(SAVE_KEY); if (s) return JSON.parse(s); } catch (e) {} return null; }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+
+/* ═══════════════ 콘텐츠 ═══════════════ */
+const SKINS = [
+  { id: "brave",  name: "용감한 쿠키",   emoji: "🍪", price: 0,    cur: "coins", desc: "기본 쿠키. 언제나 용감하게!" },
+  { id: "straw",  name: "딸기맛 쿠키",   emoji: "🍓", price: 300,  cur: "coins", desc: "새콤달콤 딸기의 향기" },
+  { id: "herb",   name: "허브맛 쿠키",   emoji: "🌿", price: 500,  cur: "coins", desc: "치유의 새싹 지팡이" },
+  { id: "wizard", name: "마법사맛 쿠키", emoji: "🧙", price: 900,  cur: "coins", desc: "번개 마법을 부리는 현자" },
+  { id: "ninja",  name: "닌자맛 쿠키",   emoji: "🥷", price: 1200, cur: "coins", desc: "그림자처럼 은밀하게" },
+  { id: "hero",   name: "용사맛 쿠키",   emoji: "⚔️", price: 25,   cur: "jelly", desc: "젤리로만 얻는 전설의 용사" },
+  { id: "moon",   name: "달빛술사 쿠키", emoji: "🌙", price: 40,   cur: "jelly", desc: "달의 힘을 지닌 신비한 쿠키" },
+];
+const THEMES = [
+  { id: "classic", name: "게임코너",   price: 0,   cur: "coins", ico: "🎡", desc: "따끈한 진저브레드 기본 테마", bg: "radial-gradient(circle at 30% 20%, #FFE3AD, #EFB25C)" },
+  { id: "choco",   name: "초코 반죽",  price: 250, cur: "coins", ico: "🍫", desc: "진한 초콜릿 보드", bg: "radial-gradient(circle at 30% 20%, #7A4B2A, #4A2C15)" },
+  { id: "mint",    name: "민트초코",   price: 250, cur: "coins", ico: "🍃", desc: "상쾌한 민트 보드", bg: "radial-gradient(circle at 30% 20%, #8FE6C4, #3FA57E)" },
+  { id: "milk",    name: "딸기우유",   price: 400, cur: "coins", ico: "🥛", desc: "부드러운 딸기우유빛", bg: "radial-gradient(circle at 30% 20%, #FFD3E0, #F58FB0)" },
+  { id: "galaxy",  name: "갤럭시 젤리", price: 20,  cur: "jelly", ico: "🌌", desc: "은하수가 흐르는 프리미엄 보드", bg: "radial-gradient(circle at 25% 15%, #6B5BFF, #2A1B66 70%)" },
+];
+const BOOSTERS = [
+  { id: "hint", name: "힌트 렌즈",   ico: "🔍", price: 150, cur: "coins", desc: "안전한 ×2·×3 칸 하나를 잠깐 반짝여 알려줘요." },
+  { id: "safe", name: "안전 뒤집기", ico: "🎯", price: 120, cur: "coins", desc: "쿠키가 아닌 숫자칸 하나를 자동으로 뒤집어요." },
+  { id: "x2",   name: "코인 2배",   ico: "✨", price: 250, cur: "coins", desc: "다음 레벨 클리어 보상 코인을 2배로!" },
+];
+const LEVELS = [
+  { bombs: 6,  twos: 3, threes: 1 }, { bombs: 7,  twos: 3, threes: 1 },
+  { bombs: 7,  twos: 3, threes: 2 }, { bombs: 8,  twos: 4, threes: 2 },
+  { bombs: 8,  twos: 4, threes: 3 }, { bombs: 9,  twos: 5, threes: 3 },
+  { bombs: 10, twos: 5, threes: 4 }, { bombs: 10, twos: 6, threes: 4 },
+];
+const MAX_LEVEL = LEVELS.length, BASE_HEARTS = 3, MAX_HEARTS = 5;
+
+/* ═══════════════ 상태 ═══════════════ */
+const DEFAULT = {
+  coins: 200, jelly: 5, hearts: BASE_HEARTS, level: 1,
+  ownedSkins: ["brave"], skin: "brave", ownedThemes: ["classic"], theme: "classic",
+  inv: { hint: 1, safe: 1, x2: 0 }, x2armed: false,
+  name: "", pid: "", lifetimeCoins: 0, bestLevel: 1,
+};
+let G = Object.assign({}, DEFAULT, load() || {});
+G.inv = Object.assign({ hint: 0, safe: 0, x2: 0 }, G.inv || {});
+if (!G.ownedSkins) G.ownedSkins = ["brave"];
+if (!G.ownedThemes) G.ownedThemes = ["classic"];
+if (!G.pid) { G.pid = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); save(); }
+
+let R = null, memoMode = false, LB_CACHE = [];
+
+/* ═══════════════ 헬퍼 ═══════════════ */
+const $ = (id) => document.getElementById(id);
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 1900); }
+function fmt(n) { return Number(n).toLocaleString("en-US"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function skinEmoji(id) { const s = SKINS.find(x => x.id === id); return s ? s.emoji : "🍪"; }
+function themeBg(id) { const t = THEMES.find(x => x.id === id); return t ? t.bg : THEMES[0].bg; }
+function renderStatus() { $("s-coins").textContent = fmt(G.coins); $("s-jelly").textContent = fmt(G.jelly); $("s-hearts").textContent = "❤".repeat(G.hearts) || "0"; $("s-level").textContent = G.level; }
+
+/* ═══════════════ 보드 생성 ═══════════════ */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function genBoard(level) {
+  const cfg = LEVELS[Math.min(level, MAX_LEVEL) - 1];
+  const cells = new Array(25).fill(1), pos = shuffle([...Array(25).keys()]); let i = 0;
+  for (let t = 0; t < cfg.threes; t++) cells[pos[i++]] = 3;
+  for (let t = 0; t < cfg.twos; t++) cells[pos[i++]] = 2;
+  for (let b = 0; b < cfg.bombs; b++) cells[pos[i++]] = 0;
+  return cells;
+}
+function rowSum(b, r) { let s = 0; for (let c = 0; c < 5; c++) s += b[r * 5 + c]; return s; }
+function rowBombs(b, r) { let n = 0; for (let c = 0; c < 5; c++) if (b[r * 5 + c] === 0) n++; return n; }
+function colSum(b, c) { let s = 0; for (let r = 0; r < 5; r++) s += b[r * 5 + c]; return s; }
+function colBombs(b, c) { let n = 0; for (let r = 0; r < 5; r++) if (b[r * 5 + c] === 0) n++; return n; }
+function specialLeft() { let n = 0; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) n++; return n; }
+
+/* ═══════════════ 라운드 ═══════════════ */
+function newRound(user) {
+  R = { board: genBoard(G.level), flipped: new Array(25).fill(false), memo: new Array(25).fill(null), product: 0, over: false };
+  memoMode = false; renderBoard(); renderRound(); renderControls();
+  if (user) toast("새 판 시작! 🍪");
+}
+function renderRound() { $("round-amt").textContent = fmt(R.product); $("round-level").textContent = G.level; $("round-left").textContent = specialLeft(); }
+function toggleMemo() { memoMode = !memoMode; $("ctl-memo").classList.toggle("memo-on", memoMode); toast(memoMode ? "✏️ 메모 켜짐 — 칸을 눌러 표시" : "메모 꺼짐"); }
+
+function renderBoard() {
+  const board = $("board"); board.style.background = themeBg(G.theme); board.innerHTML = "";
+  const cookie = skinEmoji(G.skin);
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    if (r === 0 && c === 0) { const d = document.createElement("div"); d.className = "hint corner"; board.appendChild(d); continue; }
+    if (r === 0) { const cc = c - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${colSum(R.board, cc)}</span><span class="bombs num">🍪${colBombs(R.board, cc)}</span>`; board.appendChild(d); continue; }
+    if (c === 0) { const rr = r - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${rowSum(R.board, rr)}</span><span class="bombs num">🍪${rowBombs(R.board, rr)}</span>`; board.appendChild(d); continue; }
+    const idx = (r - 1) * 5 + (c - 1), val = R.board[idx], cell = document.createElement("button");
+    cell.setAttribute("aria-label", `칸 ${r},${c}`); cell.dataset.idx = idx;
+    if (R.flipped[idx]) {
+      if (val === 0) { cell.className = "cell cookie"; cell.textContent = cookie; }
+      else { cell.className = "cell flipped n" + val; cell.textContent = val; }
+    } else {
+      cell.className = "cell tile";
+      if (R.memo[idx]) {
+        const m = document.createElement("div"); m.className = "memo";
+        if (R.memo[idx].includes("x")) m.innerHTML += `<span class="m0">🍪</span>`;
+        [1, 2, 3].forEach(n => { if (R.memo[idx].includes(String(n))) m.innerHTML += `<span class="m${n}">${n}</span>`; });
+        cell.appendChild(m);
+      }
+      bindTile(cell, idx);
+    }
+    board.appendChild(cell);
+  }
+}
+function bindTile(cell, idx) {
+  cell.addEventListener("click", () => onTileClick(idx));
+  let timer = null;
+  cell.addEventListener("touchstart", () => { timer = setTimeout(() => { timer = null; cycleMemo(idx); }, 420); }, { passive: true });
+  cell.addEventListener("touchend", (e) => { if (timer) clearTimeout(timer); else e.preventDefault(); });
+  cell.addEventListener("contextmenu", (e) => { e.preventDefault(); cycleMemo(idx); });
+}
+function cycleMemo(idx) {
+  if (R.over || R.flipped[idx]) return;
+  const order = [null, "x", "1", "2", "3"], cur = R.memo[idx];
+  R.memo[idx] = order[(order.indexOf(cur) + 1) % order.length]; renderBoard();
+}
+function onTileClick(idx) { if (R.over || R.flipped[idx]) return; if (memoMode) return cycleMemo(idx); flip(idx); }
+function flip(idx) {
+  R.flipped[idx] = true; const val = R.board[idx];
+  if (val === 0) { renderBoard(); return loseRound(); }
+  R.product = R.product === 0 ? val : R.product * val;
+  renderBoard(); renderRound();
+  if (specialLeft() === 0) winRound();
+}
+function winRound() {
+  R.over = true; let reward = R.product, doubled = false;
+  if (G.x2armed) { reward *= 2; doubled = true; G.x2armed = false; }
+  const jellyBonus = G.level, cleared = G.level;
+  G.coins += reward; G.jelly += jellyBonus; G.lifetimeCoins += reward;
+  if (G.level < MAX_LEVEL) G.level++;
+  if (G.level > G.bestLevel) G.bestLevel = G.level;
+  save(); renderStatus(); renderControls();
+  if (LB_ENABLED && G.name) submitScore(false);
+  showModal({
+    big: "🎉", title: `레벨 ${cleared} 클리어!`,
+    html: `+<b>${fmt(reward)}</b> 코인${doubled ? " (✨2배!)" : ""} · +<b style="color:var(--jelly)">${jellyBonus}</b> 젤리<br>` +
+          (cleared < MAX_LEVEL ? `다음 레벨 <b style="color:var(--ginger)">${G.level}</b> 도전!` : `최고 레벨 정복! 🏆`),
+    btn: "다음 판", onClose: () => newRound(false),
+  });
+}
+function loseRound() {
+  R.over = true; G.hearts--;
+  for (let k = 0; k < 25; k++) R.flipped[k] = true;
+  renderBoard();
+  if (G.hearts > 0) {
+    save(); renderStatus();
+    showModal({ big: "💥", title: "용감한 쿠키를 밟았어요!", html: `이번 판 코인은 사라졌어요.<br>남은 하트 <b style="color:var(--straw)">${"❤".repeat(G.hearts)}</b>`, btn: "다시 도전", onClose: () => newRound(false) });
+  } else {
+    const fell = G.level; G.level = 1; G.hearts = BASE_HEARTS; save(); renderStatus();
+    showModal({ big: "😵", title: "하트를 모두 잃었어요", html: `레벨 ${fell} → <b style="color:var(--ginger)">1</b>로 돌아가요.<br>하트가 ${BASE_HEARTS}개로 회복됐어요.<br>모은 코인·젤리·랭킹 기록은 그대로예요!`, btn: "다시 시작", onClose: () => newRound(false) });
+  }
+}
+
+/* ═══════════════ 부스터 ═══════════════ */
+function renderControls() { ["hint", "safe", "x2"].forEach(k => { $("cnt-" + k).textContent = G.inv[k]; $("ctl-" + k).disabled = G.inv[k] <= 0; }); $("ctl-memo").classList.toggle("memo-on", memoMode); }
+function useBooster(id) {
+  if (G.inv[id] <= 0) return;
+  if (R.over) return toast("판이 끝났어요. 새 판을 시작하세요!");
+  if (id === "hint") {
+    const cands = []; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
+    if (!cands.length) return toast("반짝일 칸이 없어요!");
+    const pick = cands[Math.floor(Math.random() * cands.length)]; G.inv.hint--; save(); renderControls();
+    const el = document.querySelector(`.cell[data-idx="${pick}"]`);
+    if (el) { el.classList.add("reveal-hint"); setTimeout(() => el.classList.remove("reveal-hint"), 2600); }
+    toast("🔍 안전한 숫자칸을 반짝였어요!");
+  } else if (id === "safe") {
+    let cands = []; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
+    if (!cands.length) for (let k = 0; k < 25; k++) if (R.board[k] >= 1 && !R.flipped[k]) cands.push(k);
+    if (!cands.length) return toast("뒤집을 칸이 없어요!");
+    const pick = cands[Math.floor(Math.random() * cands.length)]; G.inv.safe--; save(); renderControls(); flip(pick); toast("🎯 안전한 칸을 뒤집었어요!");
+  } else if (id === "x2") {
+    if (G.x2armed) return toast("이미 2배가 켜져 있어요!");
+    G.inv.x2--; G.x2armed = true; save(); renderControls(); toast("✨ 이번 클리어 코인이 2배!");
+  }
+}
+
+/* ═══════════════ 상점 ═══════════════ */
+let curCat = "skins";
+function switchCat(cat, btn) { curCat = cat; document.querySelectorAll(".catbtn").forEach(b => b.setAttribute("aria-selected", b === btn)); renderShop(); }
+function has(cur, price) { return (cur === "coins" ? G.coins : G.jelly) >= price; }
+function spend(cur, price) { if (cur === "coins") G.coins -= price; else G.jelly -= price; }
+function curIcon(cur) { return cur === "coins" ? "🪙" : "🫐"; }
+function renderShop() {
+  const grid = $("shop-grid"); grid.innerHTML = "";
+  if (curCat === "skins") SKINS.forEach(s => {
+    const owned = G.ownedSkins.includes(s.id), equipped = G.skin === s.id; let btn;
+    if (equipped) btn = `<button class="buy equipped" disabled>착용 중 ✓</button>`;
+    else if (owned) btn = `<button class="buy owned" onclick="equipSkin('${s.id}')">착용하기</button>`;
+    else btn = `<button class="buy ${s.cur}" onclick="buySkin('${s.id}')" ${has(s.cur, s.price) ? "" : "disabled"}><span class="price">${curIcon(s.cur)} ${fmt(s.price)}</span></button>`;
+    grid.appendChild(item(s.emoji, s.name, s.desc, btn, owned));
+  });
+  else if (curCat === "themes") THEMES.forEach(t => {
+    const owned = G.ownedThemes.includes(t.id), equipped = G.theme === t.id; let btn;
+    if (equipped) btn = `<button class="buy equipped" disabled>사용 중 ✓</button>`;
+    else if (owned) btn = `<button class="buy owned" onclick="equipTheme('${t.id}')">적용하기</button>`;
+    else btn = `<button class="buy ${t.cur}" onclick="buyTheme('${t.id}')" ${has(t.cur, t.price) ? "" : "disabled"}><span class="price">${curIcon(t.cur)} ${fmt(t.price)}</span></button>`;
+    grid.appendChild(item(t.ico, t.name, t.desc, btn, owned));
+  });
+  else if (curCat === "boosters") BOOSTERS.forEach(b => {
+    const btn = `<button class="buy ${b.cur}" onclick="buyBooster('${b.id}')" ${has(b.cur, b.price) ? "" : "disabled"}><span class="price">${curIcon(b.cur)} ${fmt(b.price)}</span></button>`;
+    const it = item(b.ico, b.name, b.desc, btn, false);
+    const badge = document.createElement("div"); badge.style.cssText = "font-size:12px;font-weight:800;color:var(--ink-soft)";
+    badge.innerHTML = `보유 <b class="num" style="color:var(--straw)">${G.inv[b.id]}</b>개`; it.insertBefore(badge, it.lastChild);
+    grid.appendChild(it);
+  });
+  else if (curCat === "hearts") {
+    const full = G.hearts >= MAX_HEARTS;
+    grid.appendChild(item("❤️", "하트 +1", `쿠키를 밟아도 한 번 더! 최대 ${MAX_HEARTS}개. 현재 ${G.hearts}/${MAX_HEARTS}`,
+      full ? `<button class="buy owned" disabled>가득 참</button>` : `<button class="buy coins" onclick="buyHeart()" ${has("coins", 200) ? "" : "disabled"}><span class="price">🪙 200</span></button>`, false));
+    grid.appendChild(item("💝", "하트 가득 채우기", `하트를 최대치(${MAX_HEARTS})로 한 번에 회복해요.`,
+      full ? `<button class="buy owned" disabled>가득 참</button>` : `<button class="buy jelly" onclick="buyHeartFull()" ${has("jelly", 8) ? "" : "disabled"}><span class="price">🫐 8</span></button>`, false));
+  }
+}
+function item(ico, nm, ds, btnHtml, owned) { const d = document.createElement("div"); d.className = "item" + (owned ? " owned-mark" : ""); d.innerHTML = `<div class="ico">${ico}</div><div class="nm">${esc(nm)}</div><div class="ds">${esc(ds)}</div>${btnHtml}`; return d; }
+function buySkin(id) { const s = SKINS.find(x => x.id === id); if (!has(s.cur, s.price)) return toast(`${s.cur === "coins" ? "코인" : "젤리"}이 부족해요!`); spend(s.cur, s.price); G.ownedSkins.push(id); G.skin = id; save(); renderStatus(); renderShop(); toast(`${s.emoji} ${s.name} 획득 & 착용!`); }
+function equipSkin(id) { G.skin = id; save(); renderShop(); toast(`${skinEmoji(id)} 착용 완료!`); }
+function buyTheme(id) { const t = THEMES.find(x => x.id === id); if (!has(t.cur, t.price)) return toast(`${t.cur === "coins" ? "코인" : "젤리"}이 부족해요!`); spend(t.cur, t.price); G.ownedThemes.push(id); G.theme = id; save(); renderStatus(); renderShop(); toast(`${t.ico} ${t.name} 적용!`); }
+function equipTheme(id) { G.theme = id; save(); renderShop(); toast(`🎨 테마 적용 완료!`); }
+function buyBooster(id) { const b = BOOSTERS.find(x => x.id === id); if (!has(b.cur, b.price)) return toast("코인이 부족해요!"); spend(b.cur, b.price); G.inv[id]++; save(); renderStatus(); renderShop(); renderControls(); toast(`${b.ico} ${b.name} +1`); }
+function buyHeart() { if (G.hearts >= MAX_HEARTS) return; if (!has("coins", 200)) return toast("코인이 부족해요!"); spend("coins", 200); G.hearts++; save(); renderStatus(); renderShop(); toast("❤️ 하트 +1!"); }
+function buyHeartFull() { if (G.hearts >= MAX_HEARTS) return; if (!has("jelly", 8)) return toast("젤리가 부족해요!"); spend("jelly", 8); G.hearts = MAX_HEARTS; save(); renderStatus(); renderShop(); toast("💝 하트가 가득 찼어요!"); }
+
+/* ═══════════════ 랭킹 ═══════════════ */
+function localBoard() { try { return JSON.parse(localStorage.getItem(LB_LOCAL_KEY)) || []; } catch (e) { return []; } }
+function saveLocalBoard(list) { try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(list)); } catch (e) {} }
+function myEntry() { return { id: G.pid, name: G.name || "익명 쿠키", level: G.bestLevel, coins: G.lifetimeCoins, ts: Date.now() }; }
+function upsert(list, e) {
+  const i = list.findIndex(x => x.id === e.id);
+  if (i >= 0) { list[i] = { ...list[i], name: e.name, level: Math.max(list[i].level || 0, e.level), coins: Math.max(list[i].coins || 0, e.coins), ts: e.ts }; }
+  else list.push(e);
+  return list;
+}
+function sortBoard(list) { return list.slice().sort((a, b) => (b.level - a.level) || (b.coins - a.coins) || (a.ts - b.ts)); }
+
+async function fetchScores() {
+  if (!LB_ENABLED) return localBoard();
+  const res = await fetch(LB_API + "/latest", { headers: { "X-Access-Key": LEADERBOARD.accessKey } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  return (data.record && data.record.scores) || [];
+}
+async function putScores(list) {
+  const res = await fetch(LB_API, { method: "PUT", headers: { "Content-Type": "application/json", "X-Access-Key": LEADERBOARD.accessKey }, body: JSON.stringify({ scores: list }) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+}
+
+async function refreshBoard() {
+  setBanner("loading");
+  try {
+    LB_CACHE = await fetchScores();
+    setBanner(LB_ENABLED ? "ok" : "local");
+  } catch (e) {
+    LB_CACHE = localBoard();
+    setBanner("offline");
+  }
+  renderBoard_LB();
+}
+async function submitScore(manual) {
+  if (!G.name) { promptName(); return; }
+  const e = myEntry();
+  if (!LB_ENABLED) {
+    LB_CACHE = upsert(localBoard(), e); saveLocalBoard(LB_CACHE);
+    renderBoard_LB(); if (manual) toast("📥 로컬 랭킹에 저장했어요 (이 기기 전용)");
+    return;
+  }
+  if (manual) toast("📤 등록 중…");
+  try {
+    const list = upsert(await fetchScores(), e);
+    await putScores(list); LB_CACHE = list; setBanner("ok"); renderBoard_LB();
+    if (manual) toast("📤 팀 랭킹에 등록했어요!");
+  } catch (err) {
+    LB_CACHE = upsert(localBoard(), e); saveLocalBoard(LB_CACHE); setBanner("offline"); renderBoard_LB();
+    if (manual) toast("⚠️ 서버 연결 실패 — 로컬에만 저장했어요");
+  }
+}
+function setBanner(state) {
+  const b = $("lb-banner"); b.className = "banner";
+  if (state === "loading") { b.textContent = "랭킹을 불러오는 중…"; }
+  else if (state === "ok") { b.classList.add("ok"); b.innerHTML = "✅ 팀 랭킹에 연결됨 — 레벨을 클리어하면 자동 등록돼요."; }
+  else if (state === "local") { b.classList.add("warn"); b.innerHTML = "🏠 로컬 모드 — 이 기기에만 저장됩니다. 팀 랭킹을 켜려면 소스 상단 <b>LEADERBOARD</b> 설정을 채우고 호스팅하세요."; }
+  else if (state === "offline") { b.classList.add("warn"); b.innerHTML = "📡 서버에 연결할 수 없어 로컬 기록만 표시해요. (아티팩트 미리보기에서는 네트워크가 차단됩니다)"; }
+}
+function renderMe() {
+  $("me-name").textContent = G.name || "이름 없음";
+  $("me-sub").textContent = G.name ? "레벨 클리어 시 자동으로 랭킹에 반영돼요" : "이름을 정하고 팀 랭킹에 도전하세요";
+  $("me-level").textContent = G.bestLevel; $("me-coins").textContent = fmt(G.lifetimeCoins);
+}
+function renderBoard_LB() {
+  renderMe();
+  const list = sortBoard(LB_CACHE), wrap = $("lb-list");
+  if (!list.length) { wrap.innerHTML = `<div class="lb-empty">아직 등록된 점수가 없어요.<br>레벨을 클리어하고 첫 주자가 되어보세요! 🍪</div>`; return; }
+  const medal = ["🥇", "🥈", "🥉"];
+  let rows = list.map((e, i) => {
+    const me = e.id === G.pid;
+    return `<tr class="${me ? "me" : ""}"><td class="rank">${medal[i] ? `<span class="medal">${medal[i]}</span>` : (i + 1)}</td><td>${esc(e.name)}${me ? " <small>(나)</small>" : ""}</td><td class="num">Lv.${e.level}</td><td class="num">${fmt(e.coins)}</td></tr>`;
+  }).join("");
+  wrap.innerHTML = `<table class="lbtable"><thead><tr><th class="rank">#</th><th>쿠키</th><th class="num">최고레벨</th><th class="num">누적코인</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function promptName() {
+  const m = $("modal");
+  m.innerHTML = `<div class="big">🍪</div><h2 class="rounded">쿠키 이름 정하기</h2><p>팀 랭킹에 표시될 이름이에요.</p>
+    <input id="name-input" maxlength="16" placeholder="예: 진혁맛 쿠키" value="${esc(G.name)}" />
+    <button class="btn primary" style="width:100%;justify-content:center;font-size:16px;padding:13px" id="name-ok">저장</button>`;
+  $("modal-bg").classList.add("show");
+  const inp = $("name-input"); inp.focus(); inp.select();
+  const done = () => {
+    const v = inp.value.trim().slice(0, 16);
+    if (!v) { toast("이름을 입력해주세요"); return; }
+    G.name = v; save(); $("modal-bg").classList.remove("show");
+    renderMe(); toast(`반가워요, ${v}! 🍪`); submitScore(true);
+  };
+  $("name-ok").onclick = done;
+  inp.onkeydown = (e) => { if (e.key === "Enter") done(); };
+}
+
+/* ═══════════════ 모달 / 탭 ═══════════════ */
+function showModal({ big, title, html, btn, onClose }) {
+  const m = $("modal");
+  m.innerHTML = `<div class="big">${big}</div><h2 class="rounded">${esc(title)}</h2><p>${html}</p><button class="btn primary" style="width:100%;justify-content:center;font-size:16px;padding:13px" id="modal-btn">${esc(btn)}</button>`;
+  $("modal-bg").classList.add("show");
+  $("modal-btn").onclick = () => { $("modal-bg").classList.remove("show"); if (onClose) onClose(); };
+  $("modal-btn").focus();
+}
+function switchTab(which) {
+  ["game", "shop", "rank"].forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === which); $("panel-" + t).classList.toggle("active", t === which); });
+  if (which === "shop") renderShop();
+  else if (which === "rank") { renderMe(); refreshBoard(); }
+  else { renderBoard(); renderControls(); }
+}
+
+/* ═══════════════ 초기화 ═══════════════ */
+renderStatus(); newRound(false); renderControls();
+</script>
