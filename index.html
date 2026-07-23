@@ -89,6 +89,13 @@
     box-shadow: 0 6px 0 var(--shadow), inset 0 2px 8px rgba(255,255,255,.25);
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; aspect-ratio: 1 / 1; user-select: none; touch-action: manipulation;
   }
+  /* 6×6 격자는 칸/글자 축소 (data-n = 격자 한 변) */
+  .board[data-n="6"] { gap: 6px; padding: 9px; }
+  .board[data-n="6"] .cell { border-radius: 10px; }
+  .board[data-n="6"] .cell, .board[data-n="6"] .hint .sum { font-size: clamp(14px, 4vw, 24px); }
+  .board[data-n="6"] .cell.cookie { font-size: clamp(13px, 3.6vw, 21px); }
+  .board[data-n="6"] .hint .bombs { font-size: clamp(8px, 2vw, 11px); }
+  .board[data-n="6"] .memo span { font-size: 9px; }
   .cell { position: relative; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; cursor: pointer; aspect-ratio: 1/1; border: none; padding: 0; font-size: clamp(18px, 5vw, 30px); }
   .cell.tile { background: linear-gradient(180deg, #FFF0CF, var(--tile)); border: 2px solid var(--tile-edge); box-shadow: 0 3px 0 rgba(160,110,40,.5), inset 0 2px 4px rgba(255,255,255,.6); color: transparent; transition: transform .07s; }
   .cell.tile::after { content: ""; position: absolute; inset: 22% 22% auto 22%; height: 40%; border-radius: 6px; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.5), transparent 70%); opacity: .5; }
@@ -301,13 +308,24 @@ const BOOSTERS = [
   { id: "safe", name: "안전 뒤집기", ico: "🎯", price: 120, cur: "coins", desc: "쿠키가 아닌 숫자칸 하나를 자동으로 뒤집어요." },
   { id: "x2",   name: "코인 2배",   ico: "✨", price: 250, cur: "coins", desc: "다음 레벨 클리어 보상 코인을 2배로!" },
 ];
+const STAGE_GRID = [5, 6, 6, 6, 6];   // 스테이지별 격자 한 변 (스테이지1=5×5, 2~5=6×6)
 const LEVELS = [
-  { bombs: 6,  twos: 3, threes: 1 }, { bombs: 7,  twos: 3, threes: 1 },
-  { bombs: 7,  twos: 3, threes: 2 }, { bombs: 8,  twos: 4, threes: 2 },
-  { bombs: 8,  twos: 4, threes: 3 }, { bombs: 9,  twos: 5, threes: 3 },
-  { bombs: 10, twos: 5, threes: 4 }, { bombs: 10, twos: 6, threes: 4 },
+  // ── 스테이지 1 · 5×5 ──
+  { bombs: 6,  twos: 3, threes: 1 }, { bombs: 7,  twos: 3, threes: 2 }, { bombs: 8,  twos: 4, threes: 2 }, { bombs: 9,  twos: 4, threes: 3 }, { bombs: 10, twos: 5, threes: 3 },
+  // ── 스테이지 2 · 6×6 ──
+  { bombs: 11, twos: 4, threes: 2 }, { bombs: 12, twos: 4, threes: 3 }, { bombs: 13, twos: 5, threes: 3 }, { bombs: 14, twos: 5, threes: 4 }, { bombs: 15, twos: 6, threes: 4 },
+  // ── 스테이지 3 · 6×6 ──
+  { bombs: 16, twos: 5, threes: 3 }, { bombs: 17, twos: 5, threes: 4 }, { bombs: 18, twos: 6, threes: 4 }, { bombs: 19, twos: 6, threes: 4 }, { bombs: 20, twos: 6, threes: 5 },
+  // ── 스테이지 4 · 6×6 (하드코어) ──
+  { bombs: 20, twos: 5, threes: 4 }, { bombs: 21, twos: 6, threes: 4 }, { bombs: 22, twos: 6, threes: 4 }, { bombs: 22, twos: 6, threes: 5 }, { bombs: 23, twos: 6, threes: 5 },
+  // ── 스테이지 5 · 6×6 (최고 난이도) ──
+  { bombs: 22, twos: 5, threes: 4 }, { bombs: 22, twos: 6, threes: 4 }, { bombs: 23, twos: 6, threes: 4 }, { bombs: 23, twos: 6, threes: 5 }, { bombs: 24, twos: 6, threes: 4 },
 ];
 const MAX_LEVEL = LEVELS.length, BASE_HEARTS = 3, MAX_HEARTS = 5;
+function stageOf(level) { return Math.floor((Math.min(Math.max(level, 1), MAX_LEVEL) - 1) / 5) + 1; }
+function subOf(level) { return ((Math.min(Math.max(level, 1), MAX_LEVEL) - 1) % 5) + 1; }
+function levelLabel(level) { return `${stageOf(level)}-${subOf(level)}`; }
+function levelInfo(level) { const L = Math.min(Math.max(level, 1), MAX_LEVEL); return { ...LEVELS[L - 1], n: STAGE_GRID[stageOf(L) - 1] }; }
 
 /* ═══════════════ 상태 ═══════════════ */
 const DEFAULT = {
@@ -331,41 +349,45 @@ function fmt(n) { return Number(n).toLocaleString("en-US"); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function skinEmoji(id) { const s = SKINS.find(x => x.id === id); return s ? s.emoji : "🍪"; }
 function themeBg(id) { const t = THEMES.find(x => x.id === id); return t ? t.bg : THEMES[0].bg; }
-function renderStatus() { $("s-coins").textContent = fmt(G.coins); $("s-jelly").textContent = fmt(G.jelly); $("s-hearts").textContent = "❤".repeat(G.hearts) || "0"; $("s-level").textContent = G.level; }
+function renderStatus() { $("s-coins").textContent = fmt(G.coins); $("s-jelly").textContent = fmt(G.jelly); $("s-hearts").textContent = "❤".repeat(G.hearts) || "0"; $("s-level").textContent = levelLabel(G.level); }
 
 /* ═══════════════ 보드 생성 ═══════════════ */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function genBoard(level) {
-  const cfg = LEVELS[Math.min(level, MAX_LEVEL) - 1];
-  const cells = new Array(25).fill(1), pos = shuffle([...Array(25).keys()]); let i = 0;
-  for (let t = 0; t < cfg.threes; t++) cells[pos[i++]] = 3;
-  for (let t = 0; t < cfg.twos; t++) cells[pos[i++]] = 2;
-  for (let b = 0; b < cfg.bombs; b++) cells[pos[i++]] = 0;
+function genBoard(info) {
+  const total = info.n * info.n;
+  const cells = new Array(total).fill(1), pos = shuffle([...Array(total).keys()]); let i = 0;
+  for (let t = 0; t < info.threes; t++) cells[pos[i++]] = 3;
+  for (let t = 0; t < info.twos; t++) cells[pos[i++]] = 2;
+  for (let b = 0; b < info.bombs; b++) cells[pos[i++]] = 0;
   return cells;
 }
-function rowSum(b, r) { let s = 0; for (let c = 0; c < 5; c++) s += b[r * 5 + c]; return s; }
-function rowBombs(b, r) { let n = 0; for (let c = 0; c < 5; c++) if (b[r * 5 + c] === 0) n++; return n; }
-function colSum(b, c) { let s = 0; for (let r = 0; r < 5; r++) s += b[r * 5 + c]; return s; }
-function colBombs(b, c) { let n = 0; for (let r = 0; r < 5; r++) if (b[r * 5 + c] === 0) n++; return n; }
-function specialLeft() { let n = 0; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) n++; return n; }
+function rowSum(b, r, n) { let s = 0; for (let c = 0; c < n; c++) s += b[r * n + c]; return s; }
+function rowBombs(b, r, n) { let x = 0; for (let c = 0; c < n; c++) if (b[r * n + c] === 0) x++; return x; }
+function colSum(b, c, n) { let s = 0; for (let r = 0; r < n; r++) s += b[r * n + c]; return s; }
+function colBombs(b, c, n) { let x = 0; for (let r = 0; r < n; r++) if (b[r * n + c] === 0) x++; return x; }
+function specialLeft() { let x = 0; for (let k = 0; k < R.board.length; k++) if (R.board[k] >= 2 && !R.flipped[k]) x++; return x; }
 
 /* ═══════════════ 라운드 ═══════════════ */
 function newRound(user) {
-  R = { board: genBoard(G.level), flipped: new Array(25).fill(false), memo: new Array(25).fill(null), product: 0, over: false };
+  const info = levelInfo(G.level), total = info.n * info.n;
+  R = { n: info.n, board: genBoard(info), flipped: new Array(total).fill(false), memo: new Array(total).fill(null), product: 0, over: false };
   memoMode = false; renderBoard(); renderRound(); renderControls();
   if (user) toast("새 판 시작! 🍪");
 }
-function renderRound() { $("round-amt").textContent = fmt(R.product); $("round-level").textContent = G.level; $("round-left").textContent = specialLeft(); }
+function renderRound() { $("round-amt").textContent = fmt(R.product); $("round-level").textContent = levelLabel(G.level); $("round-left").textContent = specialLeft(); }
 function toggleMemo() { memoMode = !memoMode; $("ctl-memo").classList.toggle("memo-on", memoMode); toast(memoMode ? "✏️ 메모 켜짐 — 칸을 눌러 표시" : "메모 꺼짐"); }
 
 function renderBoard() {
-  const board = $("board"); board.style.background = themeBg(G.theme); board.innerHTML = "";
+  const board = $("board"), n = R.n;
+  board.style.background = themeBg(G.theme);
+  board.style.gridTemplateColumns = `repeat(${n + 1}, 1fr)`;
+  board.dataset.n = n; board.innerHTML = "";
   const cookie = skinEmoji(G.skin);
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+  for (let r = 0; r < n + 1; r++) for (let c = 0; c < n + 1; c++) {
     if (r === 0 && c === 0) { const d = document.createElement("div"); d.className = "hint corner"; board.appendChild(d); continue; }
-    if (r === 0) { const cc = c - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${colSum(R.board, cc)}</span><span class="bombs num">🍪${colBombs(R.board, cc)}</span>`; board.appendChild(d); continue; }
-    if (c === 0) { const rr = r - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${rowSum(R.board, rr)}</span><span class="bombs num">🍪${rowBombs(R.board, rr)}</span>`; board.appendChild(d); continue; }
-    const idx = (r - 1) * 5 + (c - 1), val = R.board[idx], cell = document.createElement("button");
+    if (r === 0) { const cc = c - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${colSum(R.board, cc, n)}</span><span class="bombs num">🍪${colBombs(R.board, cc, n)}</span>`; board.appendChild(d); continue; }
+    if (c === 0) { const rr = r - 1, d = document.createElement("div"); d.className = "hint"; d.innerHTML = `<span class="sum num">${rowSum(R.board, rr, n)}</span><span class="bombs num">🍪${rowBombs(R.board, rr, n)}</span>`; board.appendChild(d); continue; }
+    const idx = (r - 1) * n + (c - 1), val = R.board[idx], cell = document.createElement("button");
     cell.setAttribute("aria-label", `칸 ${r},${c}`); cell.dataset.idx = idx;
     if (R.flipped[idx]) {
       if (val === 0) { cell.className = "cell cookie"; cell.textContent = cookie; }
@@ -406,29 +428,29 @@ function flip(idx) {
 function winRound() {
   R.over = true; let reward = R.product, doubled = false;
   if (G.x2armed) { reward *= 2; doubled = true; G.x2armed = false; }
-  const jellyBonus = G.level, cleared = G.level;
+  const cleared = G.level, jellyBonus = stageOf(cleared);
   G.coins += reward; G.jelly += jellyBonus; G.lifetimeCoins += reward;
   if (G.level < MAX_LEVEL) G.level++;
   if (G.level > G.bestLevel) G.bestLevel = G.level;
   save(); renderStatus(); renderControls();
   if (LB_ENABLED && G.name) submitScore(false);
   showModal({
-    big: "🎉", title: `레벨 ${cleared} 클리어!`,
+    big: "🎉", title: `레벨 ${levelLabel(cleared)} 클리어!`,
     html: `+<b>${fmt(reward)}</b> 코인${doubled ? " (✨2배!)" : ""} · +<b style="color:var(--jelly)">${jellyBonus}</b> 젤리<br>` +
-          (cleared < MAX_LEVEL ? `다음 레벨 <b style="color:var(--ginger)">${G.level}</b> 도전!` : `최고 레벨 정복! 🏆`),
+          (cleared < MAX_LEVEL ? `다음 레벨 <b style="color:var(--ginger)">${levelLabel(G.level)}</b> 도전!` : `모든 스테이지 정복! 🏆`),
     btn: "다음 판", onClose: () => newRound(false),
   });
 }
 function loseRound() {
   R.over = true; G.hearts--;
-  for (let k = 0; k < 25; k++) R.flipped[k] = true;
+  for (let k = 0; k < R.board.length; k++) R.flipped[k] = true;
   renderBoard();
   if (G.hearts > 0) {
     save(); renderStatus();
     showModal({ big: "💥", title: "용감한 쿠키를 밟았어요!", html: `이번 판 코인은 사라졌어요.<br>남은 하트 <b style="color:var(--straw)">${"❤".repeat(G.hearts)}</b>`, btn: "다시 도전", onClose: () => newRound(false) });
   } else {
     const fell = G.level; G.level = 1; G.hearts = BASE_HEARTS; save(); renderStatus();
-    showModal({ big: "😵", title: "하트를 모두 잃었어요", html: `레벨 ${fell} → <b style="color:var(--ginger)">1</b>로 돌아가요.<br>하트가 ${BASE_HEARTS}개로 회복됐어요.<br>모은 코인·젤리·랭킹 기록은 그대로예요!`, btn: "다시 시작", onClose: () => newRound(false) });
+    showModal({ big: "😵", title: "하트를 모두 잃었어요", html: `레벨 ${levelLabel(fell)} → <b style="color:var(--ginger)">1-1</b>로 돌아가요.<br>하트가 ${BASE_HEARTS}개로 회복됐어요.<br>모은 코인·젤리·랭킹 기록은 그대로예요!`, btn: "다시 시작", onClose: () => newRound(false) });
   }
 }
 
@@ -438,15 +460,15 @@ function useBooster(id) {
   if (G.inv[id] <= 0) return;
   if (R.over) return toast("판이 끝났어요. 새 판을 시작하세요!");
   if (id === "hint") {
-    const cands = []; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
+    const cands = []; for (let k = 0; k < R.board.length; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
     if (!cands.length) return toast("반짝일 칸이 없어요!");
     const pick = cands[Math.floor(Math.random() * cands.length)]; G.inv.hint--; save(); renderControls();
     const el = document.querySelector(`.cell[data-idx="${pick}"]`);
     if (el) { el.classList.add("reveal-hint"); setTimeout(() => el.classList.remove("reveal-hint"), 2600); }
     toast("🔍 안전한 숫자칸을 반짝였어요!");
   } else if (id === "safe") {
-    let cands = []; for (let k = 0; k < 25; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
-    if (!cands.length) for (let k = 0; k < 25; k++) if (R.board[k] >= 1 && !R.flipped[k]) cands.push(k);
+    let cands = []; for (let k = 0; k < R.board.length; k++) if (R.board[k] >= 2 && !R.flipped[k]) cands.push(k);
+    if (!cands.length) for (let k = 0; k < R.board.length; k++) if (R.board[k] >= 1 && !R.flipped[k]) cands.push(k);
     if (!cands.length) return toast("뒤집을 칸이 없어요!");
     const pick = cands[Math.floor(Math.random() * cands.length)]; G.inv.safe--; save(); renderControls(); flip(pick); toast("🎯 안전한 칸을 뒤집었어요!");
   } else if (id === "x2") {
@@ -564,7 +586,7 @@ function setBanner(state) {
 function renderMe() {
   $("me-name").textContent = G.name || "이름 없음";
   $("me-sub").textContent = G.name ? "레벨 클리어 시 자동으로 랭킹에 반영돼요" : "이름을 정하고 팀 랭킹에 도전하세요";
-  $("me-level").textContent = G.bestLevel; $("me-coins").textContent = fmt(G.lifetimeCoins);
+  $("me-level").textContent = levelLabel(G.bestLevel); $("me-coins").textContent = fmt(G.lifetimeCoins);
 }
 function renderBoard_LB() {
   renderMe();
@@ -573,7 +595,7 @@ function renderBoard_LB() {
   const medal = ["🥇", "🥈", "🥉"];
   let rows = list.map((e, i) => {
     const me = e.id === G.pid;
-    return `<tr class="${me ? "me" : ""}"><td class="rank">${medal[i] ? `<span class="medal">${medal[i]}</span>` : (i + 1)}</td><td>${esc(e.name)}${me ? " <small>(나)</small>" : ""}</td><td class="num">Lv.${e.level}</td><td class="num">${fmt(e.coins)}</td></tr>`;
+    return `<tr class="${me ? "me" : ""}"><td class="rank">${medal[i] ? `<span class="medal">${medal[i]}</span>` : (i + 1)}</td><td>${esc(e.name)}${me ? " <small>(나)</small>" : ""}</td><td class="num">${levelLabel(e.level)}</td><td class="num">${fmt(e.coins)}</td></tr>`;
   }).join("");
   wrap.innerHTML = `<table class="lbtable"><thead><tr><th class="rank">#</th><th>쿠키</th><th class="num">최고레벨</th><th class="num">누적코인</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
