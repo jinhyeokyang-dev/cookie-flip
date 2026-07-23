@@ -122,6 +122,12 @@
   .hint .sum { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: clamp(15px, 4vw, 22px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .hint .bombs { font-size: clamp(10px, 2.6vw, 13px); font-weight: 700; display: flex; align-items: center; gap: 1px; opacity: .95; }
   .hint.corner { background: transparent; box-shadow: none; }
+  /* 코너의 새 판 버튼 */
+  .corner-new { aspect-ratio: 1/1; border: 2px solid var(--coin); border-radius: 13px; background: linear-gradient(180deg, var(--coin-lite), var(--coin)); color: #4a2d05; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; cursor: pointer; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; box-shadow: inset 0 2px 4px rgba(255,255,255,.45), 0 2px 0 rgba(0,0,0,.12); transition: transform .08s; }
+  .corner-new:active { transform: translateY(1px); }
+  .corner-new:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .corner-new .cn-ico { font-size: clamp(15px, 4vw, 22px); line-height: 1; }
+  .corner-new .cn-lbl { font-size: clamp(9px, 2.2vw, 12px); font-weight: 800; }
 
   /* 게임판 + 오른쪽 부스터 패널 */
   .play { display: flex; gap: 10px; align-items: stretch; }
@@ -134,6 +140,8 @@
   .boost .bi { font-size: 28px; line-height: 1; }
   .boost .bl { font-size: 13px; font-weight: 800; color: var(--ink); }
   .boost .cnt { position: absolute; top: -7px; right: -7px; background: var(--straw); color: #fff; border-radius: 20px; font-size: 12px; padding: 1px 8px; font-weight: 800; box-shadow: 0 2px 4px var(--shadow); }
+  .boost.memo-on { background: linear-gradient(180deg, #C9AFFB, var(--jelly)); border-color: var(--jelly); }
+  .boost.memo-on .bl { color: #fff; }
   .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .btn { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 14px; border-radius: 13px; border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 12px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); transition: transform .08s; display: inline-flex; align-items: center; gap: 6px; }
   .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
@@ -279,6 +287,18 @@
   .hint .sum.tut-target, .hint .bombs.tut-target { border-radius: 6px; padding: 1px 5px; }
   @keyframes tutpulse { 0%,100% { box-shadow: 0 0 0 3px var(--coin), 0 0 12px var(--coin); } 50% { box-shadow: 0 0 0 5px var(--coin), 0 0 22px var(--coin); } }
   .tut-card p { font-size: 15px; }
+  /* 규칙 플로팅 배너 */
+  .rules-card { background: var(--card); border: 3px solid var(--coin); border-radius: 22px; max-width: 400px; width: 100%; padding: 20px 22px; box-shadow: 0 14px 44px rgba(0,0,0,.4); animation: pop .3s ease; }
+  .rules-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .rules-top span { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 20px; color: var(--ginger-dark); }
+  .rules-x { background: none; border: none; font-size: 18px; color: var(--ink-soft); cursor: pointer; font-weight: 800; line-height: 1; }
+  .rules-x:hover { color: var(--ink); }
+  .rules-body p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--ink); }
+  .rules-body ul { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .rules-body li { font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+  .rules-body b { color: var(--ginger-dark); }
+  /* 전체 1.3배 확대 (충분히 넓은 화면에서만 — 모바일 가로 스크롤 방지) */
+  @media (min-width: 600px) { .wrap { zoom: 1.3; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
@@ -317,17 +337,13 @@
         <button class="boost" id="ctl-hint" onclick="useBooster('hint')"><span class="bi">🔍</span><span class="bl">힌트</span><span class="cnt num" id="cnt-hint">0</span></button>
         <button class="boost" id="ctl-safe" onclick="useBooster('safe')"><span class="bi">🎯</span><span class="bl">안전</span><span class="cnt num" id="cnt-safe">0</span></button>
         <button class="boost" id="ctl-x2" onclick="useBooster('x2')"><span class="bi">✨</span><span class="bl">2배</span><span class="cnt num" id="cnt-x2">0</span></button>
+        <button class="boost" id="ctl-memo" onclick="toggleMemo()"><span class="bi">✏️</span><span class="bl">메모</span></button>
       </div>
     </div>
     <div class="controls">
-      <button class="btn" id="ctl-memo" onclick="toggleMemo()">✏️ 메모</button>
-      <button class="btn primary" onclick="newRound(true)">🔄 새 판</button>
       <button class="btn" onclick="openTut()">❓ 튜토리얼</button>
+      <button class="btn" onclick="showRules()">💡 규칙</button>
     </div>
-    <p class="hintnote">
-      <b>규칙</b> · 각 줄의 진저브레드 판에는 그 줄 <b>숫자 합계</b>(큰 숫자)와 <b>쿠키 수</b>(🍪)가 적혀 있어요.
-      숫자칸을 뒤집으면 코인이 <b>곱해지고</b>, 그 판의 <b>배수칸(×2·×3, 스테이지 3부터 ×4)을 모두</b> 뒤집으면 레벨 클리어! ✏️ 메모(우클릭·길게 누르기)로 칸에 표시만 남길 수 있어요.
-    </p>
   </section>
 
   <!-- SHOP -->
@@ -377,6 +393,23 @@
 </div>
 
 <div id="toast"></div>
+<div class="modal-bg" id="rules-bg">
+  <div class="rules-card">
+    <div class="rules-top"><span class="rounded">💡 게임 규칙</span><button class="rules-x" onclick="hideRules()" aria-label="닫기">✕</button></div>
+    <div class="rules-body">
+      <p>🍪 <b>목표</b> · 그 판의 <b>배수칸(×2·×3, 스테이지 3부터 ×4)</b>을 전부 뒤집으면 레벨 클리어!</p>
+      <ul>
+        <li>줄 끝 <b>진저브레드 판</b>: 큰 숫자 = 그 줄 <b>숫자 합계</b>, 🍪 = 그 줄 <b>폭탄(쿠키) 수</b></li>
+        <li>숫자칸을 뒤집으면 코인이 <b>곱해져요</b> (1은 ×1이라 안전칸)</li>
+        <li><b>용감한 쿠키(폭탄)</b>를 밟으면 하트 1개 소모 + 이번 판 코인 사라짐 💥</li>
+        <li>하트가 0이 되면 <b>1-1</b>로 리셋 (코인·젤리는 유지)</li>
+        <li>오른쪽 부스터: 🔍힌트 · 🎯안전 · ✨2배 · ✏️메모</li>
+        <li>✏️ 메모는 칸에 표시만 남겨요 — 우클릭(PC) / 길게 누르기(모바일)</li>
+      </ul>
+    </div>
+    <button class="btn primary" style="width:100%;justify-content:center;font-size:16px;padding:13px" onclick="hideRules()">닫기</button>
+  </div>
+</div>
 <div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
 <div class="modal-bg" id="tut-bg"><div class="modal tut-card" id="tut"></div></div>
 <div id="coach" class="coach"></div>
@@ -520,7 +553,7 @@ function renderBoard() {
   const sk = skinObj(G.skin);
   board.style.setProperty("--skin-img", sk.img ? `url("${sk.img}")` : "none");
   for (let r = 0; r < n + 1; r++) for (let c = 0; c < n + 1; c++) {
-    if (r === 0 && c === 0) { const d = document.createElement("div"); d.className = "hint corner"; board.appendChild(d); continue; }
+    if (r === 0 && c === 0) { const d = document.createElement("button"); d.type = "button"; d.className = "corner-new"; d.setAttribute("aria-label", "새 판 시작"); d.innerHTML = `<span class="cn-ico">🔄</span><span class="cn-lbl">새 판</span>`; d.onclick = () => newRound(true); board.appendChild(d); continue; }
     if (r === 0) { const cc = c - 1, d = document.createElement("div"); d.className = "hint"; d.dataset.chint = cc; d.innerHTML = `<span class="sum num">${colSum(R.board, cc, n)}</span><span class="bombs num">🍪${colBombs(R.board, cc, n)}</span>`; board.appendChild(d); continue; }
     if (c === 0) { const rr = r - 1, d = document.createElement("div"); d.className = "hint"; d.dataset.rhint = rr; d.innerHTML = `<span class="sum num">${rowSum(R.board, rr, n)}</span><span class="bombs num">🍪${rowBombs(R.board, rr, n)}</span>`; board.appendChild(d); continue; }
     const idx = (r - 1) * n + (c - 1), val = R.board[idx], cell = document.createElement("button");
@@ -793,6 +826,8 @@ function claimAd() {
 }
 
 /* ═══════════════ 모달 / 탭 ═══════════════ */
+function showRules() { $("rules-bg").classList.add("show"); }
+function hideRules() { $("rules-bg").classList.remove("show"); }
 function showModal({ big, title, html, btn, onClose }) {
   const m = $("modal");
   m.innerHTML = `<div class="big">${big}</div><h2 class="rounded">${esc(title)}</h2><p>${html}</p><button class="btn primary" style="width:100%;justify-content:center;font-size:16px;padding:13px" id="modal-btn">${esc(btn)}</button>`;
