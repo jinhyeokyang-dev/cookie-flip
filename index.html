@@ -83,6 +83,8 @@
   .roundbar .amt { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 26px; font-weight: 800; color: var(--coin); font-variant-numeric: tabular-nums; }
   .roundbar .goal { font-size: 12px; color: var(--ink-soft); text-align: right; }
   .roundbar .goal b { color: var(--ink); }
+  .roundbar .remain { margin-top: 3px; font-size: 13px; }
+  .roundbar .remain #round-left { display: inline-block; min-width: 22px; text-align: center; padding: 2px 10px; border-radius: 20px; background: var(--mint); color: #0d3b28; font-weight: 800; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; margin-left: 3px; font-size: 15px; }
 
   .board {
     background: var(--board-bg); border: 3px solid var(--tile-edge); border-radius: 22px; padding: 10px;
@@ -216,18 +218,20 @@
   /* ── 코치 패널 (인터랙티브 튜토리얼) ── */
   .coach { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(600px, calc(100% - 24px)); z-index: 45; display: none; }
   .coach.show { display: block; animation: fade .25s ease; }
-  .coach-inner { background: var(--card); border: 3px solid var(--coin); border-radius: 20px; padding: 13px 16px; box-shadow: 0 10px 34px rgba(0,0,0,.32); }
-  .coach-head { display: flex; align-items: center; gap: 8px; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 14px; color: var(--ginger-dark); margin-bottom: 6px; }
-  .coach-head img { width: 30px; height: 30px; object-fit: contain; }
-  .coach-text { font-size: 14px; line-height: 1.55; color: var(--ink); margin-bottom: 11px; }
+  .coach-inner { background: var(--card); border: 3px solid var(--coin); border-radius: 20px; padding: 16px 18px; box-shadow: 0 10px 34px rgba(0,0,0,.32); }
+  .coach-head { display: flex; align-items: center; gap: 8px; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; font-size: 15px; color: var(--ginger-dark); margin-bottom: 8px; }
+  .coach-head img { width: 34px; height: 34px; object-fit: contain; }
+  .coach-text { font-size: 16.5px; line-height: 1.62; color: var(--ink); margin-bottom: 14px; }
   .coach-text b { color: var(--ginger-dark); } .coach-text small { color: var(--ink-soft); font-weight: 700; }
   .coach-btns { display: flex; gap: 8px; align-items: center; }
-  .coach-skip { margin-right: auto; background: none; border: none; color: var(--ink-soft); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .coach-skip { margin-right: auto; background: none; border: none; color: var(--ink-soft); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
   .coach-skip:hover { color: var(--ink); }
-  .coach-hint { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
-  .coach-btns .btn { font-size: 14px; padding: 9px 16px; }
+  .coach-hint { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+  .coach-btns .btn { font-size: 15.5px; padding: 11px 18px; }
   .tut-target { position: relative; z-index: 6; animation: tutpulse 1s ease infinite; }
+  .hint .sum.tut-target, .hint .bombs.tut-target { border-radius: 6px; padding: 1px 5px; }
   @keyframes tutpulse { 0%,100% { box-shadow: 0 0 0 3px var(--coin), 0 0 12px var(--coin); } 50% { box-shadow: 0 0 0 5px var(--coin), 0 0 22px var(--coin); } }
+  .tut-card p { font-size: 15px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
@@ -254,7 +258,10 @@
   <section class="panel active" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
     <div class="roundbar">
       <div><div class="lbl">이번 판 코인</div><div class="amt num" id="round-amt">0</div></div>
-      <div class="goal">레벨 <b id="round-level" class="num">1</b><br>남은 ×2·×3: <b id="round-left" class="num">0</b>칸</div>
+      <div class="goal">
+        <div>레벨 <b id="round-level" class="num">1</b></div>
+        <div class="remain">남은 <b>×2·×3</b> <span id="round-left" class="num">0</span></div>
+      </div>
     </div>
     <div class="board" id="board" aria-label="게임 보드"></div>
     <div class="controls">
@@ -696,17 +703,19 @@ const TUT_BOARD = [
 let tut = { active: false, step: 0 };
 const GUIDE = [
   { text: `여긴 <b>연습판</b>이에요! 제가 짚어주는 대로 눌러보면 금방 익혀요. 먼저 <b>줄 힌트</b> 읽는 법부터 볼까요?`, btn: "좋아요 👍" },
-  { text: `왼쪽 <b>진저브레드 판</b>을 보세요. 위의 큰 숫자 <b>8</b> = 이 줄 숫자들의 <b>합계</b>, 아래 <b>🍪0</b> = 이 줄의 <b>폭탄 수</b>예요. 폭탄이 <b>0개</b>면 이 줄은 <b>전부 안전</b>! ✨`, btn: "오호, 안전!", highlight: { rowhint: 0 } },
-  { text: `그럼 반짝이는 안전한 칸을 <b>눌러</b> 뒤집어 볼까요?`, expect: 0, highlight: { cell: 0 } },
-  { text: `<b>3</b>이 나왔어요! 숫자칸을 뒤집으면 그 수만큼 코인이 <b>곱해져요</b>. 지금 코인 <b>×3</b> 🪙`, btn: "계속" },
+  { text: `왼쪽에 <b>반짝이는 진저브레드 판</b>이 이 줄(맨 윗줄)의 힌트예요. 여기 적힌 두 숫자의 뜻을 하나씩 볼게요.`, btn: "네!", highlight: { rowhint: 0 } },
+  { text: `👆 지금 반짝이는 <b>위쪽 큰 숫자</b>는 이 줄에 숨은 숫자들의 <b>합계</b>예요. (이 줄은 합이 <b>8</b>)`, btn: "합계, 이해!", highlight: { rowhint: 0, part: "sum" } },
+  { text: `👆 이번엔 반짝이는 <b>🍪 숫자</b> — 이 줄의 <b>폭탄(용감한 쿠키) 개수</b>예요. 지금 <b>0개</b>! 폭탄이 0이면 이 줄은 <b>전부 안전</b> ✨`, btn: "오, 안전!", highlight: { rowhint: 0, part: "bombs" } },
+  { text: `그럼 이 안전한 줄의 반짝이는 칸을 <b>눌러</b> 뒤집어 볼까요?`, expect: 0, highlight: { cell: 0 } },
+  { text: `👆 방금 뒤집은 반짝이는 칸, <b>3</b>이죠? 숫자칸을 뒤집으면 그 수만큼 코인이 <b>곱해져요</b>. 지금 코인 <b>×3</b> 🪙`, btn: "계속", highlight: { cell: 0 } },
   { text: `같은 줄, 반짝이는 칸도 눌러봐요.`, expect: 2, highlight: { cell: 2 } },
-  { text: `<b>2</b>! 코인이 또 곱해져 <b>3 × 2 = 6</b>이 됐죠. 참고로 <b>1</b>은 곱해도 그대로라 굳이 안 뒤집어도 돼요.`, btn: "그렇구나" },
-  { text: `클리어 조건은 <b>×2·×3 칸을 전부</b> 뒤집는 거예요. 남은 것들을 하나씩 안내할게요 — 반짝이는 칸을 눌러요!`, btn: "시작!" },
+  { text: `👆 이 칸은 <b>2</b>! 코인이 또 곱해져 <b>3 × 2 = 6</b>이 됐죠. 참고로 <b>1</b>은 곱해도 그대로라 굳이 안 뒤집어도 돼요.`, btn: "그렇구나", highlight: { cell: 2 } },
+  { text: `클리어 조건은 <b>×2·×3 칸을 전부</b> 뒤집는 거예요. 👆 반짝이는 이 <b>남은 개수</b>가 <b>0</b>이 되면 클리어! 남은 칸을 안내할게요.`, btn: "시작!", highlight: { sel: "#round-left" } },
   { text: `반짝이는 칸을 눌러요 ✨ <small>(×3)</small>`, expect: 8, highlight: { cell: 8 } },
   { text: `좋아요! 다음 칸도 ✨ <small>(×2)</small>`, expect: 10, highlight: { cell: 10 } },
   { text: `잘하고 있어요! ✨ <small>(×2)</small>`, expect: 19, highlight: { cell: 19 } },
   { text: `마지막 한 칸이에요! ✨ <small>(×2)</small>`, expect: 21, highlight: { cell: 21 } },
-  { text: `🎉 <b>클리어!</b> 이렇게 ×2·×3을 모두 찾으면 다음 레벨로 넘어가고 코인·젤리를 받아요. 만약 <b>용감한 쿠키(폭탄)</b>를 밟으면 하트가 깎이니, 힌트로 <b>추리</b>하는 게 핵심! 🧠`, btn: "거의 다 됐어요" },
+  { text: `🎉 <b>클리어!</b> ×2·×3을 모두 찾았어요. 실제 게임에선 <b>용감한 쿠키(폭탄)</b>를 밟으면 하트가 깎이니, 힌트로 <b>추리</b>하는 게 핵심! 🧠`, btn: "거의 다 됐어요" },
   { text: `마지막! 위 <b>🛒 상점</b> 탭에선 🪙코인·🫐젤리로 <b>스킨·부스터·테마·하트</b>를 살 수 있어요. 이제 진짜 게임을 즐겨보세요! 🍪`, btn: "튜토리얼 완료 🎮", highlight: { tab: "shop" } },
 ];
 
@@ -767,9 +776,10 @@ function applyHighlight(h) {
   clearHighlights(); if (!h) return;
   let el = null;
   if (h.cell != null) el = document.querySelector(`.cell[data-idx="${h.cell}"]`);
-  else if (h.rowhint != null) el = document.querySelector(`.hint[data-rhint="${h.rowhint}"]`);
-  else if (h.colhint != null) el = document.querySelector(`.hint[data-chint="${h.colhint}"]`);
+  else if (h.rowhint != null) { const hn = document.querySelector(`.hint[data-rhint="${h.rowhint}"]`); el = h.part && hn ? hn.querySelector("." + h.part) : hn; }
+  else if (h.colhint != null) { const hn = document.querySelector(`.hint[data-chint="${h.colhint}"]`); el = h.part && hn ? hn.querySelector("." + h.part) : hn; }
   else if (h.tab) el = $("tab-" + h.tab);
+  else if (h.sel) el = document.querySelector(h.sel);
   if (el) { el.classList.add("tut-target"); try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
 }
 
