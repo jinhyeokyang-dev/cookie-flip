@@ -935,10 +935,11 @@ function applyHighlight(h) {
 
 /* ═══════════════ 해상도 자동 맞춤 ═══════════════ */
 // 디자인 기준 폭 640px. 뷰포트가 넓을수록 비례 확대(최대 2.1×), 640 이하(모바일)는 1× 유지.
+const UI_SCALE = 0.8; // 전체 크기 배수 (지금의 80%)
 function fitScale() {
   const base = 640, vw = window.innerWidth;
   const z = vw > base ? Math.min((vw / base) * 0.96, 2.1) : 1;
-  document.body.style.zoom = z;
+  document.body.style.zoom = z * UI_SCALE;
 }
 window.addEventListener("resize", fitScale);
 
